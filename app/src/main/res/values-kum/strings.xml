@@ -85,14 +85,13 @@
   <string name="dialog_create_account_checking_progress">Тергев</string>
   <string name="create_account_password_repeat_hint">Чечилни такрар бермек</string>
   <string name="create_account_passwords_mismatch_error">Чечиллер гелишмей</string>
-  <string name="create_account_password_error">Терс чечил</string>
+  <string name="create_account_password_error" fuzzy="true">Терс чечил</string>
   <string name="create_account_generic_error">Гьисап бет ясалмай</string>
   <string name="create_account_next">Сонггъу</string>
   <string name="create_account_button">Гьисап бет ачмакъ</string>
   <string name="create_account_ip_block_details">Толу</string>
   <string name="preferences_general_heading">Ортакъ</string>
   <string name="create_account_account_created_toast">Гьисап яратылгъан!</string>
-  <string name="preferences_privacy_settings_heading">Энчилик</string>
   <string name="settings_item_preferences">Кюйлевлер</string>
   <string name="settings_activity_title">Кюйлевлер</string>
   <string name="privacy_policy_description">Энчилилик ёругъу</string>
@@ -165,9 +164,6 @@
   <string name="reading_list_item_delete_undo">Гери алмакъ</string>
   <string name="reading_list_deleted">%s тайгъан</string>
   <string name="saved_list_empty_title">Охумагъа тизмелер ёкъ гьали де</string>
-  <string name="reading_lists_onboarding_for_example">Масала</string>
-  <string name="reading_lists_onboarding_example1">Зиярат этмек учун ерлер</string>
-  <string name="reading_lists_onboarding_got_it">Англадым</string>
   <string name="reading_lists_confirm_remote_delete_yes">Дюр</string>
   <string name="reading_lists_confirm_remote_delete_no">Ёкъ</string>
   <string name="reading_list_preference_login_to_enable_sync_dialog_cancel">Гери алмакъ</string>

@@ -32,9 +32,9 @@
                     <org.wikipedia.views.PlainPasteEditText
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:autofillHints="username"
                         android:imeOptions="flagNoExtractUi"
                         android:inputType="textNoSuggestions"
-                        android:autofillHints="username"
                         android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -50,9 +50,9 @@
                     <org.wikipedia.views.PlainPasteEditText
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:autofillHints="password"
                         android:imeOptions="flagNoExtractUi"
                         android:inputType="textPassword"
-                        android:autofillHints="password"
                         android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -74,12 +74,11 @@
 
                 <Button
                     android:id="@+id/login_button"
-                    style="@style/App.Button.Blue.NonDisabled"
                     android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="0dp"
                     android:layout_marginEnd="0dp"
-                    android:enabled="false"
-                    android:alpha="0.5"
+                    android:layout_marginTop="8dp"
                     android:text="@string/menu_login" />
 
                 <View
@@ -87,7 +86,7 @@
                     android:layout_height="0.5dp"
                     android:layout_marginTop="8dp"
                     android:layout_marginBottom="8dp"
-                    android:background="?attr/material_theme_border_color" />
+                    android:background="?attr/border_color" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -100,19 +99,20 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/login_dont_have_account"
-                        android:textColor="?attr/material_theme_secondary_color" />
+                        android:textColor="?attr/secondary_color" />
 
                     <Button
                         android:id="@+id/login_create_account_button"
-                        style="@style/FlatButton"
+                        style="@style/App.Button.Secondary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/login_join_wikipedia"
-                        android:textColor="?attr/colorAccent" />
+                        android:text="@string/login_join_wikipedia" />
 
                 </LinearLayout>
 
-                <include layout="@layout/inflate_login_and_account_creation_footer" />
+                <include
+                    android:id="@+id/inflate_login_and_account"
+                    layout="@layout/inflate_login_and_account_creation_footer" />
 
             </LinearLayout>
 
@@ -129,16 +129,12 @@
         android:orientation="vertical"
         android:visibility="gone" />
 
-    <ProgressBar
+    <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/view_progress_bar"
-        style="@style/Widget.AppCompat.ProgressBar.Horizontal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:indeterminate="true"
-        android:indeterminateTint="?attr/colorAccent"
-        android:progressBackgroundTint="@color/accent30"
         android:visibility="gone"
-        android:layout_marginTop="-6dp"
         tools:visibility="visible" />
 
 </FrameLayout>

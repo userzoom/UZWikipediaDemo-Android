@@ -62,8 +62,8 @@
   <string name="map_view_link_text">नक्सा पर देखीं</string>
   <string name="other_languages_indication_text">दुसरी भाषा में पढ़ीं</string>
   <string name="language_count_link_text">अउरी %d भाषा में मौजूद</string>
-  <string name="edit_save_action_license_logged_in">प्रकाशित करे के मतलब बा की आप &lt;a href=\"%1$s\"&gt;इस्तेमाल के शर्त&lt;/a&gt; से सनमत बानी, &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt; लाइसेंस के तहत आपन योगदान रिलीज करत बानी, ई रिलीज वापस ना लिहल जा सके ला।</string>
-  <string name="edit_save_action_license_anon">प्रकाशित करे के मतलब बा, आप &lt;a href=\"%1$s\"&gt;इस्तेमाल के शर्त&lt;/a&gt; से सनमत बानी, आ आपन योगदान &lt;a href=\"%2$s/\"&gt;CC BY-SA 3.0&lt;/a&gt; लाइसेंस के तहत रिलीज करत बानी, ई रिलीज वापस ना लिहल जा सकत बा। संपादन के श्रेय आपके डिवाइस के आइपी के दिहल जाई। अगर आप &lt;a href=\"https://#login\"&gt;खाता में प्रवेश&lt;/a&gt; करत बानी तब ढेर प्राइवेसी रही।</string>
+  <string name="edit_save_action_license_logged_in" fuzzy="true">प्रकाशित करे के मतलब बा की आप &lt;a href=\"%1$s\"&gt;इस्तेमाल के शर्त&lt;/a&gt; से सनमत बानी, &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt; लाइसेंस के तहत आपन योगदान रिलीज करत बानी, ई रिलीज वापस ना लिहल जा सके ला।</string>
+  <string name="edit_save_action_license_anon" fuzzy="true">प्रकाशित करे के मतलब बा, आप &lt;a href=\"%1$s\"&gt;इस्तेमाल के शर्त&lt;/a&gt; से सनमत बानी, आ आपन योगदान &lt;a href=\"%2$s/\"&gt;CC BY-SA 3.0&lt;/a&gt; लाइसेंस के तहत रिलीज करत बानी, ई रिलीज वापस ना लिहल जा सकत बा। संपादन के श्रेय आपके डिवाइस के आइपी के दिहल जाई। अगर आप &lt;a href=\"https://#login\"&gt;खाता में प्रवेश&lt;/a&gt; करत बानी तब ढेर प्राइवेसी रही।</string>
   <string name="preference_title_language">विकिपीडिया भाषासभ</string>
   <string name="langlinks_filter_hint">खोजीं</string>
   <string name="langlinks_empty">इ पन्ना अन्य भाषा में मौजूद नइखे</string>
@@ -133,7 +133,7 @@
   <string name="create_account_passwords_mismatch_error">गुप्तशब्द मैच नइखे करत</string>
   <string name="create_account_email_error">अवैध ईमेल पता</string>
   <string name="create_account_username_error">प्रयोगकर्तानाँव में अबैध करेक्टर बा</string>
-  <string name="create_account_password_error">गुप्तशब्द अबैध बा</string>
+  <string name="create_account_password_error" fuzzy="true">गुप्तशब्द अबैध बा</string>
   <string name="create_account_generic_error">खाता ना बनावल जा सकल</string>
   <string name="create_account_next">अगिला</string>
   <string name="email_recommendation_dialog_title">बिना ईमेल पता दिहले खाता बनावल जाय?</string>
@@ -159,9 +159,6 @@
   <string name="preference_summary_sync_reading_lists_from_account">अलग-अलग डिवाइस सभ पर के रीडिंग लिस्ट सभ के अपना विकिपीडिया खाता \"%s\" में सहेज के सिंक करीं</string>
   <string name="preference_dialog_of_turning_off_reading_list_sync_title">\"%s\" से सिंक कइल पढ़ाई लिस्ट हटावल जाय?</string>
   <string name="preference_dialog_of_turning_off_reading_list_sync_text">ई सगरी पहिले के सिंक भइल रीडिंग लिस्ट के दूर मौजूद स्टोरेज से डिलीट कइ देई। राउर खाता \"%s\" से साथे सिंक सगरी लिस्ट हटावल जाय?</string>
-  <string name="preferences_privacy_settings_heading">प्राइवेसी</string>
-  <string name="preference_title_eventlogging_opt_in">इस्तेमाल के रपट भेजीं</string>
-  <string name="preference_summary_eventlogging_opt_in">आप एह एप के कइसे इस्तेमाल करीं ले एकरे बारे में जानकारी एकट्ठा करे खातिर विकिमीडिया के अनुमती देईं जवना से एप के अउरी बेहतर बनावल जा सके</string>
   <string name="preference_title_auto_upload_crash_reports">क्रैश रपट भेजीं</string>
   <string name="preference_summary_auto_upload_crash_reports" fuzzy="true">क्रैश रपट सभ के ऑटोमेटिक रूप से HockeyApp / एगो तीसरहा पार्टी के सर्विस प्रदाता, के भेजे के अनुमती देईं जवना से हमनी के राउर क्रैश के समीक्षा क सकीं जा आ बग के जल्दी से आ सहजता से फिक्स कइल जा सके।</string>
   <string name="editing_error_spamblacklist">ब्लॉक डोमेन (%s) से जुड़ल कड़ी मिलल बा। इनहन के हटाईं आ दोबारा कोसिस करीं।</string>
@@ -181,15 +178,13 @@
   <string name="offline_reading_and_data_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ#Offline_reading_and_data</string>
   <string name="android_app_faq_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ</string>
   <string name="android_app_request_an_account_url">https://bh.wikipedia.org/wiki/विकिपीडिया:Request_an_account</string>
-  <string name="cc_by_sa_3_url">https://creativecommons.org/licenses/by-sa/3.0/</string>
-  <string name="cc_0_url">https://creativecommons.org/publicdomain/zero/1.0/</string>
-  <string name="android_app_edit_help_url">https://m.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits</string>
+  <string name="android_app_edit_help_url" fuzzy="true">https://m.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits</string>
   <string name="about_libraries_heading">इस्तेमाल कइल गइल लाइब्रेरी</string>
   <string name="about_contributors_heading">योगदान</string>
   <string name="about_translators_heading">अनुवादक</string>
   <string name="about_translators_translatewiki">एह एप के अनुवाद वालंटियर अनुवादक द्वारा &lt;a href=\"https://translatewiki.net\"&gt;translatewiki.net&lt;/a&gt; पर कइल गइल।</string>
   <string name="about_app_license_heading">लाइसेंस</string>
-  <string name="about_app_license">&lt;a href=\"https://gerrit.wikimedia.org/r/#/admin/projects/apps/android/wikipedia\"&gt;Gerrit&lt;/a&gt; आ &lt;a href=\"https://github.com/wikimedia/apps-android-wikipedia\"&gt;GitHub&lt;/a&gt; पर &lt;a href=\"https://phabricator.wikimedia.org/diffusion/APAW/browse/master/COPYING?view=raw\"&gt;अपाचे 2.0 लाइसेंस&lt;/a&gt; के तहत सोर्स कोड मौजूद बा। अगर अलग से इंगित न होखे, सामग्री &lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Text_of_Creative_Commons_Attribution-ShareAlike_3.0_Unported_License\"&gt;Creative Commons Attribution-ShareAlike License&lt;/a&gt; के तहत उपलब्ध बा।</string>
+  <string name="about_app_license" fuzzy="true">&lt;a href=\"https://gerrit.wikimedia.org/r/#/admin/projects/apps/android/wikipedia\"&gt;Gerrit&lt;/a&gt; आ &lt;a href=\"https://github.com/wikimedia/apps-android-wikipedia\"&gt;GitHub&lt;/a&gt; पर &lt;a href=\"https://phabricator.wikimedia.org/diffusion/APAW/browse/master/COPYING?view=raw\"&gt;अपाचे 2.0 लाइसेंस&lt;/a&gt; के तहत सोर्स कोड मौजूद बा। अगर अलग से इंगित न होखे, सामग्री &lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Text_of_Creative_Commons_Attribution-ShareAlike_3.0_Unported_License\"&gt;Creative Commons Attribution-ShareAlike License&lt;/a&gt; के तहत उपलब्ध बा।</string>
   <string name="about_wmf">&lt;a href=\"https://wikimediafoundation.org/\"&gt;विकिमीडिया फाउंडेशन&lt;/a&gt; के एगो प्रोडक्ट</string>
   <string name="about_activity_title">बारे में</string>
   <string name="edit_abandon_confirm">पन्ना में बदलाव भइल बा। आप निश्चित बानी की आप बिना बदलाव सहेजले बाहर निकलल चाहत बानी?</string>

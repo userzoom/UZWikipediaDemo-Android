@@ -1,93 +1,116 @@
 package org.wikipedia.onboarding
 
 import android.content.Context
-import android.text.TextUtils
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.core.view.ViewCompat
+import androidx.core.content.withStyledAttributes
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import org.apache.commons.lang3.StringUtils
 import org.wikipedia.R
 import org.wikipedia.WikipediaApp
 import org.wikipedia.databinding.ViewOnboardingPageBinding
 import org.wikipedia.onboarding.OnboardingPageView.LanguageListAdapter.OptionsViewHolder
 import org.wikipedia.page.LinkMovementMethodExt
 import org.wikipedia.util.StringUtil
-import java.util.*
+import java.util.Locale
 
 class OnboardingPageView constructor(context: Context, attrs: AttributeSet? = null) : ConstraintLayout(context, attrs) {
     interface Callback {
-        fun onSwitchChange(view: OnboardingPageView, checked: Boolean)
         fun onLinkClick(view: OnboardingPageView, url: String)
         fun onListActionButtonClicked(view: OnboardingPageView)
     }
 
     class DefaultCallback : Callback {
-        override fun onSwitchChange(view: OnboardingPageView, checked: Boolean) {}
         override fun onLinkClick(view: OnboardingPageView, url: String) {}
         override fun onListActionButtonClicked(view: OnboardingPageView) {}
     }
 
-    private val binding = ViewOnboardingPageBinding.inflate(LayoutInflater.from(context), this)
-    private val bindingLanguageList = binding.languageListContainer
     var callback: Callback? = null
+    private val binding = ViewOnboardingPageBinding.inflate(LayoutInflater.from(context), this)
     private var listDataType: String? = null
+    private var viewHeightDetected: Boolean = false
 
     init {
-        if (attrs != null) {
-            val array = context.obtainStyledAttributes(attrs, R.styleable.OnboardingPageView)
-            val centeredImage = AppCompatResources.getDrawable(context,
-                    array.getResourceId(R.styleable.OnboardingPageView_centeredImage, -1))
-            val primaryText = array.getString(R.styleable.OnboardingPageView_primaryText)
-            val secondaryText = array.getString(R.styleable.OnboardingPageView_secondaryText)
-            val tertiaryText = array.getString(R.styleable.OnboardingPageView_tertiaryText)
-            val switchText = array.getString(R.styleable.OnboardingPageView_switchText)
-            listDataType = array.getString(R.styleable.OnboardingPageView_dataType)
-            val showListView = array.getBoolean(R.styleable.OnboardingPageView_showListView, false)
-            val background = array.getDrawable(R.styleable.OnboardingPageView_background)
-            val imageSize = array.getDimension(R.styleable.OnboardingPageView_imageSize, 0f)
-            background?.let { setBackground(it) }
-            binding.imageViewCentered.setImageDrawable(centeredImage)
-            if (imageSize > 0 && centeredImage != null && centeredImage.intrinsicHeight > 0) {
-                val aspect = centeredImage.intrinsicWidth.toFloat() / centeredImage.intrinsicHeight
-                val params = binding.imageViewCentered.layoutParams
-                params.width = imageSize.toInt()
-                params.height = (imageSize / aspect).toInt()
-                binding.imageViewCentered.layoutParams = params
-            }
-            binding.primaryTextView.text = primaryText
-            binding.secondaryTextView.text = StringUtil.fromHtml(secondaryText)
-            binding.tertiaryTextView.text = tertiaryText
-            binding.switchContainer.visibility = if (TextUtils.isEmpty(switchText)) View.GONE else View.VISIBLE
-            binding.switchView.text = switchText
-            setUpLanguageListContainer(showListView, listDataType)
-            binding.secondaryTextView.movementMethod = LinkMovementMethodExt { url: String ->
-                if (callback != null) {
-                    callback!!.onLinkClick(this@OnboardingPageView, url)
+        attrs?.let { attrSet ->
+            context.withStyledAttributes(attrSet, R.styleable.OnboardingPageView) {
+                val imageResource = getResourceId(R.styleable.OnboardingPageView_centeredImage, -1)
+                val primaryText = getString(R.styleable.OnboardingPageView_primaryText)
+                val secondaryText = getString(R.styleable.OnboardingPageView_secondaryText)
+                val tertiaryText = getString(R.styleable.OnboardingPageView_tertiaryText)
+                listDataType = getString(R.styleable.OnboardingPageView_dataType)
+                val showListView = getBoolean(R.styleable.OnboardingPageView_showListView, false)
+                val background = getDrawable(R.styleable.OnboardingPageView_background)
+                val imageSize = getDimension(R.styleable.OnboardingPageView_imageSize, 0f)
+                val showPatrollerTasksButtons = getBoolean(R.styleable.OnboardingPageView_patrollerTasksButtons, false)
+                background?.let { setBackground(it) }
+                binding.imageViewCentered.isVisible = imageResource != -1
+                if (imageSize > 0 && imageResource != -1) {
+                    val centeredImage = AppCompatResources.getDrawable(context, imageResource)
+                    if (centeredImage != null && centeredImage.intrinsicHeight > 0) {
+                        binding.imageViewCentered.setImageDrawable(centeredImage)
+                        val aspect =
+                            centeredImage.intrinsicWidth.toFloat() / centeredImage.intrinsicHeight
+                        binding.imageViewCentered.updateLayoutParams {
+                            width = imageSize.toInt()
+                            height = (imageSize / aspect).toInt()
+                        }
+                    }
                 }
-            }
-            bindingLanguageList.addLangContainer.setOnClickListener {
-                if (callback != null) {
-                    callback!!.onListActionButtonClicked(this)
+                binding.primaryTextView.visibility = if (primaryText.isNullOrEmpty()) GONE else VISIBLE
+                binding.primaryTextView.text = primaryText
+                binding.secondaryTextView.visibility = if (secondaryText.isNullOrEmpty()) GONE else VISIBLE
+                binding.secondaryTextView.text = StringUtil.fromHtml(secondaryText)
+                binding.tertiaryTextView.visibility = if (tertiaryText.isNullOrEmpty()) GONE else VISIBLE
+                binding.tertiaryTextView.text = tertiaryText
+                setUpLanguageListContainer(showListView, listDataType)
+                binding.secondaryTextView.movementMethod = LinkMovementMethodExt { url: String ->
+                    callback?.onLinkClick(this@OnboardingPageView, url)
                 }
-            }
-            binding.switchView.setOnCheckedChangeListener { _, checked ->
-                if (callback != null) {
-                    callback!!.onSwitchChange(this, checked)
+                binding.languageListContainer.addLanguageButton.setOnClickListener {
+                    callback?.onListActionButtonClicked(this@OnboardingPageView)
                 }
+
+                binding.patrollerTasksButtonsContainer?.root?.isVisible = showPatrollerTasksButtons
             }
-            array.recycle()
         }
     }
 
-    fun setSwitchChecked(checked: Boolean) {
-        binding.switchView.isChecked = checked
+    fun setSecondaryText(text: CharSequence?) {
+        binding.secondaryTextView.text = text
+    }
+
+    fun setTertiaryTextViewVisible(isVisible: Boolean) {
+        binding.tertiaryTextView.isVisible = isVisible
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (!viewHeightDetected) {
+            if (binding.scrollView != null && binding.scrollViewContainer != null &&
+                    binding.scrollView.height <= binding.scrollViewContainer.height) {
+                // Remove layout gravity of the text below on small screens to make centered image visible
+                removeScrollViewContainerGravity()
+            }
+            viewHeightDetected = true
+        }
+    }
+
+    private fun removeScrollViewContainerGravity() {
+        val params = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+        )
+        params.gravity = Gravity.NO_GRAVITY
+        binding.scrollViewContainer?.layoutParams = params
     }
 
     private fun setUpLanguageListContainer(showListView: Boolean, dataType: String?) {
@@ -95,43 +118,42 @@ class OnboardingPageView constructor(context: Context, attrs: AttributeSet? = nu
             return
         }
         binding.tertiaryTextView.visibility = View.GONE
-        bindingLanguageList.root.visibility = View.VISIBLE
-        bindingLanguageList.languagesList.layoutManager = LinearLayoutManager(context)
-        bindingLanguageList.languagesList.adapter = LanguageListAdapter(getListData(dataType))
+        binding.languageListContainer.root.visibility = View.VISIBLE
+        binding.languageListContainer.languagesList.layoutManager = LinearLayoutManager(context)
+        binding.languageListContainer.languagesList.adapter = LanguageListAdapter(getListData(dataType))
     }
 
-    private fun getListData(dataType: String?): List<String?> {
-        val items: MutableList<String?> = ArrayList()
-        if (dataType != null && dataType == context.getString(R.string.language_data)) {
-            for (code in WikipediaApp.getInstance().language().appLanguageCodes) {
-                items.add(StringUtils.capitalize(WikipediaApp.getInstance().language().getAppLanguageLocalizedName(code)))
-            }
+    private fun getListData(dataType: String?): List<String> {
+        return if (dataType == context.getString(R.string.language_data)) {
+            val language = WikipediaApp.instance.languageState
+            language.appLanguageCodes.map { language.getAppLanguageLocalizedName(it) }
+                .mapNotNull { localizedName ->
+                    localizedName?.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+                }
+        } else {
+            emptyList()
         }
-        return items
     }
 
-    inner class LanguageListAdapter internal constructor(private val items: List<String?>) : RecyclerView.Adapter<OptionsViewHolder>() {
+    inner class LanguageListAdapter internal constructor(private val items: List<String>) : RecyclerView.Adapter<OptionsViewHolder>() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): OptionsViewHolder {
             return OptionsViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_onboarding_options_recycler, parent, false))
         }
 
         override fun onBindViewHolder(holder: OptionsViewHolder, position: Int) {
-            holder.optionLabelTextView.textDirection = if (ViewCompat.LAYOUT_DIRECTION_LTR == ViewCompat.getLayoutDirection(binding.primaryTextView)) View.TEXT_DIRECTION_LTR else View.TEXT_DIRECTION_RTL
+            holder.optionLabelTextView.textDirection = binding.primaryTextView.layoutDirection
             holder.optionLabelTextView.text = context.getString(R.string.onboarding_option_string, (position + 1).toString(), items[position])
         }
 
-        override fun getItemCount(): Int = items.size
+        override fun getItemCount() = items.size
 
         inner class OptionsViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-            var optionLabelTextView: TextView = itemView.findViewById(R.id.option_label)
+            var optionLabelTextView = itemView.findViewById<TextView>(R.id.option_label)!!
         }
     }
 
     fun refreshLanguageList() {
-        if (bindingLanguageList.languagesList.adapter != null) {
-            bindingLanguageList.languagesList.adapter = null
-            bindingLanguageList.languagesList.adapter = LanguageListAdapter(getListData(listDataType))
-            bindingLanguageList.languagesList.adapter!!.notifyDataSetChanged()
-        }
+        binding.languageListContainer.languagesList.adapter = LanguageListAdapter(getListData(listDataType))
+        binding.languageListContainer.languagesList.adapter?.notifyDataSetChanged()
     }
 }

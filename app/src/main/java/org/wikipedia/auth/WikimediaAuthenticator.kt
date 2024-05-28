@@ -1,12 +1,13 @@
 package org.wikipedia.auth
 
-import android.accounts.*
-import android.content.ContentResolver
+import android.accounts.AbstractAccountAuthenticator
+import android.accounts.Account
+import android.accounts.AccountAuthenticatorResponse
+import android.accounts.AccountManager
 import android.content.Context
 import android.os.Bundle
-import org.wikipedia.BuildConfig
+import androidx.core.os.bundleOf
 import org.wikipedia.R
-import org.wikipedia.analytics.LoginFunnel
 import org.wikipedia.auth.AccountUtil.account
 import org.wikipedia.auth.AccountUtil.accountType
 import org.wikipedia.login.LoginActivity
@@ -45,9 +46,7 @@ class WikimediaAuthenticator(private val context: Context) : AbstractAccountAuth
 
     override fun hasFeatures(response: AccountAuthenticatorResponse,
                              account: Account, features: Array<String>): Bundle {
-        val bundle = Bundle()
-        bundle.putBoolean(AccountManager.KEY_BOOLEAN_RESULT, false)
-        return bundle
+        return bundleOf(AccountManager.KEY_BOOLEAN_RESULT to false)
     }
 
     private fun supportedAccountType(type: String?): Boolean {
@@ -55,37 +54,13 @@ class WikimediaAuthenticator(private val context: Context) : AbstractAccountAuth
     }
 
     private fun addAccount(response: AccountAuthenticatorResponse): Bundle {
-        val intent = LoginActivity.newIntent(context, LoginFunnel.SOURCE_SYSTEM)
-        intent.putExtra(AccountManager.KEY_ACCOUNT_AUTHENTICATOR_RESPONSE, response)
-        val bundle = Bundle()
-        bundle.putParcelable(AccountManager.KEY_INTENT, intent)
-        return bundle
+        val intent = LoginActivity.newIntent(context, LoginActivity.SOURCE_SYSTEM)
+                .putExtra(AccountManager.KEY_ACCOUNT_AUTHENTICATOR_RESPONSE, response)
+        return bundleOf(AccountManager.KEY_INTENT to intent)
     }
 
     private fun unsupportedOperation(): Bundle {
-        val bundle = Bundle()
-        bundle.putInt(AccountManager.KEY_ERROR_CODE, AccountManager.ERROR_CODE_UNSUPPORTED_OPERATION)
-
-        // HACK: the docs indicate that this is a required key bit it's not displayed to the user.
-        bundle.putString(AccountManager.KEY_ERROR_MESSAGE, "")
-        return bundle
-    }
-
-    override fun getAccountRemovalAllowed(response: AccountAuthenticatorResponse, account: Account): Bundle {
-        val result = super.getAccountRemovalAllowed(response, account)
-        if (result.containsKey(AccountManager.KEY_BOOLEAN_RESULT) &&
-                !result.containsKey(AccountManager.KEY_INTENT)) {
-            val allowed = result.getBoolean(AccountManager.KEY_BOOLEAN_RESULT)
-            if (allowed) {
-                for (auth in SYNC_AUTHORITIES) {
-                    ContentResolver.cancelSync(account, auth)
-                }
-            }
-        }
-        return result
-    }
-
-    companion object {
-        private val SYNC_AUTHORITIES = arrayOf(BuildConfig.READING_LISTS_AUTHORITY)
+        return bundleOf(AccountManager.KEY_ERROR_CODE to AccountManager.ERROR_CODE_UNSUPPORTED_OPERATION,
+                AccountManager.KEY_ERROR_MESSAGE to "") // HACK: the docs indicate that this is a required key bit it's not displayed to the user.
     }
 }

@@ -9,12 +9,15 @@ import android.view.View.VISIBLE
 import android.view.ViewGroup
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.schedulers.Schedulers
+import org.wikipedia.Constants
 import org.wikipedia.R
 import org.wikipedia.databinding.FragmentSuggestedEditsCardsItemBinding
-import org.wikipedia.dataclient.Service
 import org.wikipedia.dataclient.ServiceFactory
 import org.wikipedia.dataclient.WikiSite
-import org.wikipedia.descriptions.DescriptionEditActivity.Action.*
+import org.wikipedia.descriptions.DescriptionEditActivity.Action.ADD_CAPTION
+import org.wikipedia.descriptions.DescriptionEditActivity.Action.ADD_DESCRIPTION
+import org.wikipedia.descriptions.DescriptionEditActivity.Action.TRANSLATE_CAPTION
+import org.wikipedia.descriptions.DescriptionEditActivity.Action.TRANSLATE_DESCRIPTION
 import org.wikipedia.page.Namespace
 import org.wikipedia.page.PageTitle
 import org.wikipedia.settings.Prefs
@@ -45,8 +48,8 @@ class SuggestedEditsCardsItemFragment : SuggestedEditsItemFragment() {
         setConditionalLayoutDirection(binding.viewArticleContainer, parent().langFromCode)
 
         binding.viewArticleImage.setOnClickListener {
-            if (Prefs.shouldShowImageZoomTooltip()) {
-                Prefs.setShouldShowImageZoomTooltip(false)
+            if (Prefs.showImageZoomTooltip) {
+                Prefs.showImageZoomTooltip = false
                 FeedbackUtil.showMessage(requireActivity(), R.string.suggested_edits_image_zoom_tooltip)
             }
         }
@@ -113,7 +116,7 @@ class SuggestedEditsCardsItemFragment : SuggestedEditsItemFragment() {
                                     target.extractHtml
                             )
                             updateContents()
-                        }, { this.setErrorState(it) })!!)
+                        }, { setErrorState(it) }))
             }
 
             ADD_CAPTION -> {
@@ -121,25 +124,29 @@ class SuggestedEditsCardsItemFragment : SuggestedEditsItemFragment() {
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .flatMap { title ->
-                            ServiceFactory.get(WikiSite(Service.COMMONS_URL)).getImageInfo(title, parent().langFromCode)
+                            ServiceFactory.get(Constants.commonsWikiSite).getImageInfo(title, parent().langFromCode)
                                     .subscribeOn(Schedulers.io())
                                     .observeOn(AndroidSchedulers.mainThread())
                         }
                         .subscribe({ response ->
-                            val page = response.query()!!.pages()!![0]
+                            val page = response.query?.pages!![0]
                             if (page.imageInfo() != null) {
                                 val imageInfo = page.imageInfo()!!
-                                val title = if (imageInfo.commonsUrl.isEmpty()) page.title() else WikiSite(Service.COMMONS_URL).titleForUri(Uri.parse(imageInfo.commonsUrl)).prefixedText
+                                val title = if (imageInfo.commonsUrl.isEmpty()) {
+                                    page.title
+                                } else {
+                                    PageTitle.titleForUri(Uri.parse(imageInfo.commonsUrl), Constants.commonsWikiSite).prefixedText
+                                }
 
                                 sourceSummaryForEdit = PageSummaryForEdit(
                                         title,
                                         parent().langFromCode,
                                         PageTitle(
-                                                Namespace.FILE.name,
-                                                StringUtil.removeNamespace(title),
-                                                null,
-                                                imageInfo.thumbUrl,
-                                                WikiSite.forLanguageCode(parent().langFromCode)
+                                            Namespace.FILE.name,
+                                            StringUtil.removeNamespace(title),
+                                            null,
+                                            imageInfo.thumbUrl,
+                                            WikiSite.forLanguageCode(parent().langFromCode)
                                         ),
                                         StringUtil.removeHTMLTags(title),
                                         imageInfo.metadata!!.imageDescription(),
@@ -152,7 +159,7 @@ class SuggestedEditsCardsItemFragment : SuggestedEditsItemFragment() {
                                 )
                             }
                             updateContents()
-                        }, { this.setErrorState(it) })!!)
+                        }, { setErrorState(it) }))
             }
 
             TRANSLATE_CAPTION -> {
@@ -162,15 +169,19 @@ class SuggestedEditsCardsItemFragment : SuggestedEditsItemFragment() {
                         .observeOn(AndroidSchedulers.mainThread())
                         .flatMap { pair ->
                             fileCaption = pair.first
-                            ServiceFactory.get(WikiSite(Service.COMMONS_URL)).getImageInfo(pair.second, parent().langFromCode)
+                            ServiceFactory.get(Constants.commonsWikiSite).getImageInfo(pair.second, parent().langFromCode)
                                     .subscribeOn(Schedulers.io())
                                     .observeOn(AndroidSchedulers.mainThread())
                         }
                         .subscribe({ response ->
-                            val page = response.query()!!.pages()!![0]
+                            val page = response.query?.pages!![0]
                             if (page.imageInfo() != null) {
                                 val imageInfo = page.imageInfo()!!
-                                val title = if (imageInfo.commonsUrl.isEmpty()) page.title() else WikiSite(Service.COMMONS_URL).titleForUri(Uri.parse(imageInfo.commonsUrl)).prefixedText
+                                val title = if (imageInfo.commonsUrl.isEmpty()) {
+                                    page.title
+                                } else {
+                                    PageTitle.titleForUri(Uri.parse(imageInfo.commonsUrl), Constants.commonsWikiSite).prefixedText
+                                }
 
                                 sourceSummaryForEdit = PageSummaryForEdit(
                                         title,
@@ -205,7 +216,7 @@ class SuggestedEditsCardsItemFragment : SuggestedEditsItemFragment() {
                                 )
                             }
                             updateContents()
-                        }, { this.setErrorState(it) })!!)
+                        }, { setErrorState(it) }))
             }
 
             else -> {
@@ -224,7 +235,7 @@ class SuggestedEditsCardsItemFragment : SuggestedEditsItemFragment() {
                                     pageSummary.extractHtml
                             )
                             updateContents()
-                        }, { this.setErrorState(it) }))
+                        }, { setErrorState(it) }))
             }
         }
     }
@@ -250,6 +261,7 @@ class SuggestedEditsCardsItemFragment : SuggestedEditsItemFragment() {
         binding.cardItemErrorView.visibility = GONE
         binding.cardItemContainer.visibility = if (sourceAvailable) VISIBLE else GONE
         binding.cardItemProgressBar.visibility = if (sourceAvailable) GONE else VISIBLE
+        binding.viewArticleImage.contentDescription = getString(R.string.image_content_description, sourceSummaryForEdit?.displayTitle)
         if (!sourceAvailable) {
             return
         }
@@ -264,22 +276,22 @@ class SuggestedEditsCardsItemFragment : SuggestedEditsItemFragment() {
     }
 
     private fun updateDescriptionContents() {
-        binding.viewArticleTitle.text = StringUtil.fromHtml(sourceSummaryForEdit!!.displayTitle)
+        binding.viewArticleTitle.text = StringUtil.fromHtml(sourceSummaryForEdit?.displayTitle)
         binding.viewArticleTitle.visibility = VISIBLE
 
         if (parent().action == TRANSLATE_DESCRIPTION) {
             binding.viewArticleSubtitleContainer.visibility = VISIBLE
-            binding.viewArticleSubtitle.text = if (addedContribution.isNotEmpty()) addedContribution else sourceSummaryForEdit!!.description
+            binding.viewArticleSubtitle.text = addedContribution.ifEmpty { sourceSummaryForEdit?.description }
         }
 
         binding.viewImageSummaryContainer.visibility = GONE
 
-        binding.viewArticleExtract.text = StringUtil.removeHTMLTags(sourceSummaryForEdit!!.extractHtml!!)
+        binding.viewArticleExtract.text = StringUtil.removeHTMLTags(sourceSummaryForEdit?.extractHtml)
         if (sourceSummaryForEdit!!.thumbnailUrl.isNullOrBlank()) {
             binding.viewArticleImagePlaceholder.visibility = GONE
         } else {
             binding.viewArticleImagePlaceholder.visibility = VISIBLE
-            binding.viewArticleImage.loadImage(Uri.parse(sourceSummaryForEdit!!.getPreferredSizeThumbnailUrl()))
+            binding.viewArticleImage.loadImage(Uri.parse(sourceSummaryForEdit?.getPreferredSizeThumbnailUrl()))
         }
     }
 
@@ -287,23 +299,21 @@ class SuggestedEditsCardsItemFragment : SuggestedEditsItemFragment() {
         binding.viewArticleTitle.visibility = GONE
         binding.viewArticleSubtitleContainer.visibility = VISIBLE
 
-        val descriptionText = when {
-            addedContribution.isNotEmpty() -> addedContribution
-            sourceSummaryForEdit!!.description!!.isNotEmpty() -> sourceSummaryForEdit!!.description!!
-            else -> getString(R.string.suggested_edits_no_description)
+        val descriptionText = addedContribution.ifEmpty {
+            sourceSummaryForEdit!!.description!!.ifEmpty { getString(R.string.suggested_edits_no_description) }
         }
 
         binding.viewArticleSubtitle.text = StringUtil.strip(StringUtil.removeHTMLTags(descriptionText))
-        binding.viewImageFileName.setDetailText(StringUtil.removeNamespace(sourceSummaryForEdit!!.displayTitle!!))
+        binding.viewImageFileName.setDetailText(StringUtil.removeNamespace(sourceSummaryForEdit?.displayTitle.orEmpty()))
 
-        if (!sourceSummaryForEdit!!.user.isNullOrEmpty()) {
+        if (!sourceSummaryForEdit?.user.isNullOrEmpty()) {
             binding.viewImageArtist.setTitleText(getString(R.string.suggested_edits_image_caption_summary_title_author))
-            binding.viewImageArtist.setDetailText(sourceSummaryForEdit!!.user)
+            binding.viewImageArtist.setDetailText(sourceSummaryForEdit?.user)
         } else {
-            binding.viewImageArtist.setTitleText(StringUtil.removeHTMLTags(sourceSummaryForEdit!!.metadata!!.artist()))
+            binding.viewImageArtist.setTitleText(StringUtil.removeHTMLTags(sourceSummaryForEdit?.metadata?.artist()))
         }
 
-        binding.viewImageDate.setDetailText(DateUtil.getReadingListsLastSyncDateString(sourceSummaryForEdit!!.timestamp!!))
+        binding.viewImageDate.setDetailText(DateUtil.getTimeAndDateString(requireContext(), sourceSummaryForEdit?.timestamp.orEmpty()))
         binding.viewImageSource.setDetailText(sourceSummaryForEdit!!.metadata!!.credit())
         binding.viewImageLicense.setDetailText(sourceSummaryForEdit!!.metadata!!.licenseShortName())
 

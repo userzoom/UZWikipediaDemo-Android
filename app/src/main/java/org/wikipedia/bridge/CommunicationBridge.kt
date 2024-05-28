@@ -5,11 +5,12 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Message
 import android.webkit.*
-import com.google.gson.JsonObject
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 import org.wikipedia.bridge.JavaScriptActionHandler.setUp
 import org.wikipedia.dataclient.RestService
 import org.wikipedia.dataclient.ServiceFactory
-import org.wikipedia.json.GsonUtil
+import org.wikipedia.json.JsonUtil
 import org.wikipedia.page.PageTitle
 import org.wikipedia.page.PageViewModel
 import org.wikipedia.util.UriUtil
@@ -30,7 +31,7 @@ class CommunicationBridge constructor(private val communicationBridgeListener: C
     private val pendingJSMessages = ArrayList<String>()
     private val pendingEvals = HashMap<String, ValueCallback<String>>()
 
-    interface JSEventListener {
+    fun interface JSEventListener {
         fun onMessage(messageType: String, messagePayload: JsonObject?)
     }
 
@@ -71,7 +72,7 @@ class CommunicationBridge constructor(private val communicationBridgeListener: C
         isMetadataReady = false
         pendingJSMessages.clear()
         pendingEvals.clear()
-        if (communicationBridgeListener.model.shouldLoadAsMobileWeb()) {
+        if (communicationBridgeListener.model.shouldLoadAsMobileWeb) {
             communicationBridgeListener.webView.loadUrl(pageTitle.mobileUri)
         } else {
             communicationBridgeListener.webView.loadUrl(ServiceFactory.getRestBasePath(pageTitle.wikiSite) +
@@ -92,13 +93,7 @@ class CommunicationBridge constructor(private val communicationBridgeListener: C
     }
 
     fun addListener(type: String, listener: JSEventListener) {
-        if (eventListeners.containsKey(type)) {
-            eventListeners[type]!!.add(listener)
-        } else {
-            val listeners = ArrayList<JSEventListener>()
-            listeners.add(listener)
-            eventListeners[type] = listeners
-        }
+        eventListeners.getOrPut(type) { ArrayList() }.add(listener)
     }
 
     fun execute(js: String) {
@@ -123,8 +118,8 @@ class CommunicationBridge constructor(private val communicationBridgeListener: C
             communicationBridgeListener.webView.loadUrl(jsString)
         }
         pendingJSMessages.clear()
-        for (key in pendingEvals.keys) {
-            communicationBridgeListener.webView.evaluateJavascript(key, pendingEvals[key])
+        for ((key, callback) in pendingEvals) {
+            communicationBridgeListener.webView.evaluateJavascript(key, callback)
         }
         pendingEvals.clear()
     }
@@ -138,7 +133,7 @@ class CommunicationBridge constructor(private val communicationBridgeListener: C
         try {
             val listeners: List<JSEventListener> = eventListeners[message.action]!!
             for (listener in listeners) {
-                listener.onMessage(message.action!!, message.data)
+                listener.onMessage(message.action, message.data)
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -165,9 +160,13 @@ class CommunicationBridge constructor(private val communicationBridgeListener: C
         @Synchronized
         fun onReceiveMessage(message: String?) {
             if (incomingMessageHandler != null) {
-                val msg = Message.obtain(incomingMessageHandler, MESSAGE_HANDLE_MESSAGE_FROM_JS,
-                        GsonUtil.getDefaultGson().fromJson(message, BridgeMessage::class.java))
-                incomingMessageHandler!!.sendMessage(msg)
+                val bridgeMessage: BridgeMessage? = JsonUtil.decodeFromString(message.orEmpty())
+                if (bridgeMessage != null) {
+                    val msg = Message.obtain(incomingMessageHandler, MESSAGE_HANDLE_MESSAGE_FROM_JS, bridgeMessage)
+                    incomingMessageHandler!!.sendMessage(msg)
+                } else {
+                    L.w("Received malformed message: $message")
+                }
             }
         }
 
@@ -179,9 +178,9 @@ class CommunicationBridge constructor(private val communicationBridgeListener: C
                     communicationBridgeListener.toolbarMargin)
     }
 
+    @Serializable
     private class BridgeMessage {
-        val action: String? = null
-            get() = field.orEmpty()
+        val action: String = ""
         val data: JsonObject? = null
     }
 

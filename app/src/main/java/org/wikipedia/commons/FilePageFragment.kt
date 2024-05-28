@@ -1,49 +1,55 @@
 package org.wikipedia.commons
 
 import android.app.Activity.RESULT_OK
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.Observable
-import io.reactivex.rxjava3.disposables.CompositeDisposable
-import io.reactivex.rxjava3.schedulers.Schedulers
-import org.apache.commons.lang3.StringUtils
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
+import org.wikipedia.Constants
+import org.wikipedia.analytics.eventplatform.ImageRecommendationsEvent
 import org.wikipedia.databinding.FragmentFilePageBinding
-import org.wikipedia.dataclient.Service
-import org.wikipedia.dataclient.ServiceFactory
-import org.wikipedia.dataclient.WikiSite
 import org.wikipedia.dataclient.mwapi.MwQueryPage
-import org.wikipedia.dataclient.mwapi.MwQueryResponse
-import org.wikipedia.dataclient.mwapi.media.MediaHelper.getImageCaptions
+import org.wikipedia.descriptions.DescriptionEditActivity
 import org.wikipedia.descriptions.DescriptionEditActivity.Action
 import org.wikipedia.page.PageTitle
 import org.wikipedia.suggestededits.PageSummaryForEdit
+import org.wikipedia.suggestededits.SuggestedEditsImageTagEditActivity
 import org.wikipedia.suggestededits.SuggestedEditsSnackbars
+import org.wikipedia.util.DimenUtil
 import org.wikipedia.util.L10nUtil
-import org.wikipedia.util.StringUtil
-import org.wikipedia.util.log.L
+import org.wikipedia.util.Resource
 
-class FilePageFragment : Fragment() {
+class FilePageFragment : Fragment(), FilePageView.Callback {
     private var _binding: FragmentFilePageBinding? = null
     private val binding get() = _binding!!
-    private lateinit var pageTitle: PageTitle
-    private lateinit var pageSummaryForEdit: PageSummaryForEdit
-    private val disposables = CompositeDisposable()
+    private val viewModel: FilePageViewModel by viewModels { FilePageViewModel.Factory(requireArguments()) }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        pageTitle = arguments?.getParcelable(ARG_PAGE_TITLE)!!
-        retainInstance = true
+    private val addImageCaptionLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) {
+            SuggestedEditsSnackbars.show(requireActivity(), Action.ADD_CAPTION, true)
+            viewModel.loadImageInfo()
+        }
+    }
+
+    private val addImageTagsLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) {
+            SuggestedEditsSnackbars.show(requireActivity(), Action.ADD_IMAGE_TAGS, true)
+            viewModel.loadImageInfo()
+        }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         super.onCreateView(inflater, container, savedInstanceState)
         _binding = FragmentFilePageBinding.inflate(inflater, container, false)
-        L10nUtil.setConditionalLayoutDirection(container!!, pageTitle.wikiSite.languageCode())
+        L10nUtil.setConditionalLayoutDirection(binding.root, viewModel.pageTitle.wikiSite.languageCode)
         return binding.root
     }
 
@@ -51,126 +57,84 @@ class FilePageFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.swipeRefreshLayout.setOnRefreshListener {
             binding.swipeRefreshLayout.isRefreshing = false
-            loadImageInfo()
+            viewModel.loadImageInfo()
         }
         binding.errorView.backClickListener = View.OnClickListener { requireActivity().finish() }
-        loadImageInfo()
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
+                launch {
+                    viewModel.uiState.collect {
+                        when (it) {
+                            is Resource.Loading -> onLoading()
+                            is Resource.Success -> onSuccess(it.data)
+                            is Resource.Error -> onError(it.throwable)
+                        }
+                    }
+                }
+            }
+        }
+        ImageRecommendationsEvent.logImpression("imagedetails_dialog", ImageRecommendationsEvent.getActionDataString(filename = viewModel.pageTitle.prefixedText))
     }
 
     override fun onDestroyView() {
-        disposables.clear()
         _binding = null
         super.onDestroyView()
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if ((requestCode == ACTIVITY_REQUEST_ADD_IMAGE_CAPTION || requestCode == ACTIVITY_REQUEST_ADD_IMAGE_TAGS) && resultCode == RESULT_OK) {
-            SuggestedEditsSnackbars.show(requireActivity(), if (requestCode == ACTIVITY_REQUEST_ADD_IMAGE_CAPTION)
-                Action.ADD_CAPTION else Action.ADD_IMAGE_TAGS, requestCode == ACTIVITY_REQUEST_ADD_IMAGE_CAPTION)
-            loadImageInfo()
-        }
-    }
-
-    private fun showError(caught: Throwable?) {
+    private fun onError(caught: Throwable?) {
         binding.progressBar.visibility = View.GONE
         binding.filePageView.visibility = View.GONE
         binding.errorView.visibility = View.VISIBLE
         binding.errorView.setError(caught)
     }
 
-    private fun loadImageInfo() {
-        lateinit var imageTags: Map<String, List<String>>
-        lateinit var page: MwQueryPage
-        var isFromCommons = false
-        var isEditProtected = false
-        var thumbnailWidth = 0
-        var thumbnailHeight = 0
-
+    private fun onLoading() {
         binding.errorView.visibility = View.GONE
         binding.filePageView.visibility = View.GONE
         binding.progressBar.visibility = View.VISIBLE
+    }
 
-        disposables.add(Observable.zip(getImageCaptions(pageTitle.prefixedText),
-                ServiceFactory.get(WikiSite(Service.COMMONS_URL)).getImageInfo(pageTitle.prefixedText, pageTitle.wikiSite.languageCode()), {
-                    caption: Map<String, String>, response: MwQueryResponse ->
-                    // set image caption to pageTitle description
-                    pageTitle.description = caption[pageTitle.wikiSite.languageCode()]
-                    response
-                })
-                .subscribeOn(Schedulers.io())
-                .flatMap {
-                    if (it.query()!!.pages()!![0].imageInfo() == null) {
-                        // If file page originally comes from *.wikipedia.org (i.e. movie posters), it will not have imageInfo and pageId.
-                        ServiceFactory.get(pageTitle.wikiSite).getImageInfo(pageTitle.prefixedText, pageTitle.wikiSite.languageCode())
-                    } else {
-                        // Fetch API from commons.wikimedia.org and check whether if it is not a "shared" image.
-                        isFromCommons = !it.query()!!.pages()!![0].isImageShared
-                        Observable.just(it)
-                    }
-                }
-                .subscribeOn(Schedulers.io())
-                .flatMap {
-                    page = it.query()!!.pages()!![0]
-                    val imageInfo = page.imageInfo()!!
-                    pageSummaryForEdit = PageSummaryForEdit(
-                            pageTitle.prefixedText,
-                            pageTitle.wikiSite.languageCode(),
-                            pageTitle,
-                            pageTitle.displayText,
-                            StringUtils.defaultIfBlank(StringUtil.fromHtml(imageInfo.metadata!!.imageDescription()).toString(), null),
-                            imageInfo.thumbUrl,
-                            null,
-                            null,
-                            imageInfo.timestamp,
-                            imageInfo.user,
-                            imageInfo.metadata
-                    )
-                    thumbnailHeight = imageInfo.thumbHeight
-                    thumbnailWidth = imageInfo.thumbWidth
-                    ImageTagsProvider.getImageTagsObservable(page.pageId(), pageSummaryForEdit.lang)
-                }
-                .flatMap {
-                    imageTags = it
-                    ServiceFactory.get(WikiSite(Service.COMMONS_URL)).getProtectionInfo(pageTitle.prefixedText)
-                }
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .doAfterTerminate {
-                    binding.filePageView.visibility = View.VISIBLE
-                    binding.progressBar.visibility = View.GONE
-                    binding.filePageView.setup(
-                            this,
-                            pageSummaryForEdit,
-                            imageTags,
-                            page,
-                            binding.container.width,
-                            thumbnailWidth,
-                            thumbnailHeight,
-                            imageFromCommons = isFromCommons,
-                            showFilename = true,
-                            showEditButton = isFromCommons && !isEditProtected
-                    )
-                }
-                .subscribe({
-                    isEditProtected = it.query()!!.isEditProtected
-                }, { caught ->
-                    L.e(caught)
-                    showError(caught)
-                }))
+    private fun onSuccess(filePage: FilePage) {
+        viewModel.pageSummaryForEdit?.let {
+            binding.filePageView.visibility = View.VISIBLE
+            binding.progressBar.visibility = View.GONE
+            binding.filePageView.setup(
+                it,
+                filePage.imageTags,
+                filePage.page,
+                DimenUtil.displayWidthPx,
+                filePage.thumbnailWidth,
+                filePage.thumbnailHeight,
+                imageFromCommons = filePage.imageFromCommons,
+                showFilename = filePage.showFilename,
+                showEditButton = filePage.showEditButton,
+                callback = this
+            )
+        }
+    }
+
+    override fun onImageCaptionClick(summaryForEdit: PageSummaryForEdit) {
+        viewModel.pageSummaryForEdit?.let {
+            addImageCaptionLauncher.launch(
+                DescriptionEditActivity.newIntent(requireContext(),
+                    it.pageTitle, null, summaryForEdit, null,
+                    Action.ADD_CAPTION, Constants.InvokeSource.FILE_PAGE_ACTIVITY)
+            )
+        }
+    }
+
+    override fun onImageTagsClick(page: MwQueryPage) {
+        addImageTagsLauncher.launch(
+            SuggestedEditsImageTagEditActivity.newIntent(requireContext(), page, Constants.InvokeSource.FILE_PAGE_ACTIVITY)
+        )
     }
 
     companion object {
-        private const val ARG_PAGE_TITLE = "pageTitle"
-        const val ACTIVITY_REQUEST_ADD_IMAGE_CAPTION = 1
-        const val ACTIVITY_REQUEST_ADD_IMAGE_TAGS = 2
-
-        fun newInstance(pageTitle: PageTitle): FilePageFragment {
-            val fragment = FilePageFragment()
-            val args = Bundle()
-            args.putParcelable(ARG_PAGE_TITLE, pageTitle)
-            fragment.arguments = args
-            return fragment
+        fun newInstance(pageTitle: PageTitle, allowEdit: Boolean): FilePageFragment {
+            return FilePageFragment().apply {
+                arguments = bundleOf(Constants.ARG_TITLE to pageTitle,
+                        FilePageActivity.INTENT_EXTRA_ALLOW_EDIT to allowEdit)
+            }
         }
     }
 }

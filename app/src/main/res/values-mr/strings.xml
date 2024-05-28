@@ -99,7 +99,7 @@
   <string name="create_account_passwords_mismatch_error">परवलीचे शब्द जुळत नाही</string>
   <string name="create_account_email_error">अवैध विपत्रपत्ता</string>
   <string name="create_account_username_error">सदस्यनावामध्ये अवैध अक्षरे</string>
-  <string name="create_account_password_error">तुमचा परवलीचा शब्द अवैध आहे</string>
+  <string name="create_account_password_error" fuzzy="true">तुमचा परवलीचा शब्द अवैध आहे</string>
   <string name="create_account_generic_error">खाते तयार करु शकत नाही</string>
   <string name="create_account_next">पुढे</string>
   <string name="create_account_button">खाते बनवा</string>
@@ -115,9 +115,6 @@
   <string name="preference_summary_sync_reading_lists_from_account" fuzzy="true">%s ह्या विकीमिडीया खात्याच्या वाचन यादीची देवाण-घेवाण करण्यासाठी विकीमिडीयाला परवानगी द्या</string>
   <string name="preference_dialog_of_turning_off_reading_list_sync_title" fuzzy="true">%s ह्या तुमच्या खात्याच्या वाचन यादीची देवाण-घेवाण बंद केली जात आहे?</string>
   <string name="preference_dialog_of_turning_off_reading_list_sync_text" fuzzy="true">यामुळे तुमच्या %s या खात्याशी संबंधीत सर्व वाचन याद्यांची देवाण-घेवाण दूरच्या साठवणूकीवरून काढून टाकण्यात येईल, तुम्ही तयार आहात का?</string>
-  <string name="preferences_privacy_settings_heading">गोपनीयता</string>
-  <string name="preference_title_eventlogging_opt_in">वापराचा अहवाल पाठवा</string>
-  <string name="preference_summary_eventlogging_opt_in">विकिपीडियास आपण हे अॅप कसे वापरता याबद्दल माहिती घेण्यास परवानगी द्या जेणेकरुन ते अॅप अधिक चांगले करता येईल.</string>
   <string name="preference_title_auto_upload_crash_reports">कोसळल्याचा(क्रॅश) अहवाल पाठवा</string>
   <string name="editing_error_spamblacklist">प्रतिबंधित अधिक्षेत्रांचे दुवे(%s) सापडले आहेत.कृपया त्यांना हटवा व पुन्हा प्रयत्न करा.</string>
   <string name="error_can_not_process_link">हा दुवा दाखवु शकत नाही</string>
@@ -135,14 +132,12 @@
   <string name="about_wikipedia_url" fuzzy="true">https://en.m.wikipedia.org/wiki/Wikipedia:About</string>
   <string name="offline_reading_and_data_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ#Offline_reading_and_data</string>
   <string name="android_app_faq_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ</string>
-  <string name="cc_by_sa_3_url">https://creativecommons.org/licenses/by-sa/3.0/</string>
-  <string name="cc_0_url">https://creativecommons.org/publicdomain/zero/1.0/</string>
   <string name="about_libraries_heading">वापरलेले ग्रंथभंडार</string>
   <string name="about_contributors_heading">योगदानकर्ते</string>
   <string name="about_translators_heading">भाषांतरकार</string>
   <string name="about_translators_translatewiki">हे  अॅप स्वयंसेवक भाषांतरकारांनी  &lt;a href=\"https://translatewiki.net\"&gt;translatewiki.net&lt;/a&gt; येथे भाषांतरीत केले आहे.</string>
   <string name="about_app_license_heading">परवाना</string>
-  <string name="about_app_license">&lt;a href=\"https://gerrit.wikimedia.org/r/#/admin/projects/apps/android/wikipedia\"&gt;Gerrit&lt;/a&gt; वर स्रोत संकेत उपलब्ध आहे व &lt;a href=\"https://github.com/wikimedia/apps-android-wikipedia\"&gt;GitHub&lt;/a&gt; खालील परवान्यांतर्गत &lt;a href=\"https://phabricator.wikimedia.org/diffusion/APAW/browse/master/COPYING?view=raw\"&gt;Apache 2.0 License&lt;/a&gt;. जोपर्यंत नमूद केले नसेल तोपर्यंत, आशय हा &lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Text_of_Creative_Commons_Attribution-ShareAlike_3.0_Unported_License\" &gt;या परवान्यांतर्गत उपलब्ध आहे</string>
+  <string name="about_app_license" fuzzy="true">&lt;a href=\"https://gerrit.wikimedia.org/r/#/admin/projects/apps/android/wikipedia\"&gt;Gerrit&lt;/a&gt; वर स्रोत संकेत उपलब्ध आहे व &lt;a href=\"https://github.com/wikimedia/apps-android-wikipedia\"&gt;GitHub&lt;/a&gt; खालील परवान्यांतर्गत &lt;a href=\"https://phabricator.wikimedia.org/diffusion/APAW/browse/master/COPYING?view=raw\"&gt;Apache 2.0 License&lt;/a&gt;. जोपर्यंत नमूद केले नसेल तोपर्यंत, आशय हा &lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Text_of_Creative_Commons_Attribution-ShareAlike_3.0_Unported_License\" &gt;या परवान्यांतर्गत उपलब्ध आहे</string>
   <string name="about_wmf" fuzzy="true">हे &lt;a href=\"https://wikimediafoundation.org/\"&gt;विकिमिडिया फाउंडेशनचे&lt;/a&gt; उत्पादन आहे.</string>
   <string name="about_activity_title">आमच्याबद्दल</string>
   <string name="edit_abandon_confirm">हे पान बदलण्यात आले आहे. आपणास आपले बदल जतन न करताच बाहेर व्हायचे आहे काय?</string>
@@ -274,12 +269,6 @@
   <string name="reading_list_deleted">%s वगळले</string>
   <string name="saved_list_empty_title" fuzzy="true">येथे वाचन याद्या नाहीत.</string>
   <string name="reading_lists_empty_message" fuzzy="true">आपण न्याहाळत असलेले लेख वाचन यादीत नियोजित करा ! लेख न्याहाळत असतांना, तो आपल्या वाचनयादीत जोडण्यास,लेखाच्या खालच्या बाजूस असणाऱ्या बुकमार्क साधनपट्टीवर थपकवा.</string>
-  <string name="reading_lists_onboarding_intro" fuzzy="true">जरी आपण विनाजाल असाल तरीही,आपणास नंतर वाचावयाच्या लेखांची वाचनयादी तयार करा!</string>
-  <string name="reading_lists_onboarding_for_example">उदाहरणार्थ</string>
-  <string name="reading_lists_onboarding_example1">भेट द्यावयाची स्थाने</string>
-  <string name="reading_lists_onboarding_example2">आवडते पशू</string>
-  <string name="reading_lists_onboarding_example3" fuzzy="true">अंतराळ!</string>
-  <string name="reading_lists_onboarding_got_it">समजले</string>
   <string name="reading_lists_confirm_remote_delete_yes">होय</string>
   <string name="reading_lists_confirm_remote_delete_no">नाही</string>
   <string name="reading_list_delete_confirm">आपणास खात्री आहे काय कि आपणास %s वगळायचे आहे?</string>

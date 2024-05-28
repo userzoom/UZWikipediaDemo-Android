@@ -1,8 +1,7 @@
 package org.wikipedia.views
 
-import android.text.Editable
-import android.text.TextWatcher
 import android.widget.Button
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.textfield.TextInputLayout
 
 /**
@@ -13,24 +12,15 @@ class NonEmptyValidator(private val actionButton: Button, private vararg val tex
     private var lastIsValidValue = false
 
     init {
-        val triggerWatcher: TextWatcher = object : TextWatcher {
-            override fun beforeTextChanged(charSequence: CharSequence, i: Int, i2: Int, i3: Int) {}
-            override fun onTextChanged(charSequence: CharSequence, i: Int, i2: Int, i3: Int) {}
-            override fun afterTextChanged(editable: Editable) {
-                revalidate()
-            }
-        }
         textInputs.forEach {
-            it.editText!!.addTextChangedListener(triggerWatcher)
+            it.editText!!.doAfterTextChanged { revalidate() }
         }
+        revalidate(true)
     }
 
-    private fun revalidate() {
-        var isValid = true
-        textInputs.forEach {
-            isValid = isValid && it.editText!!.text.isNotEmpty()
-        }
-        if (isValid != lastIsValidValue) {
+    private fun revalidate(force: Boolean = false) {
+        val isValid = textInputs.all { it.editText!!.text.isNotEmpty() }
+        if (isValid != lastIsValidValue || force) {
             lastIsValidValue = isValid
             actionButton.isEnabled = lastIsValidValue
             actionButton.alpha = if (lastIsValidValue) 1.0f else 0.5f

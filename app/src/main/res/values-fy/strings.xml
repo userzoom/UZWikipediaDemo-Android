@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Authors:
+* Amire80
 * Ieneach fan 'e Esk
 * MuratTheTurkish
 * PiefPafPier
@@ -42,7 +43,7 @@
   <string name="dialog_message_clear_history_no">Nee</string>
   <string name="share_via">Diele fia</string>
   <string name="image_share_via">Diele fia</string>
-  <string name="search_redirect_from">Trochwiisd fan %s</string>
+  <string name="search_redirect_from">Trochferwiisd fan %s</string>
   <string name="menu_page_show_tabs">Tabblêden werjaan</string>
   <string name="menu_page_other_languages">Taal feroarje</string>
   <string name="menu_page_find_in_page">Yn artikel sykje</string>
@@ -72,9 +73,8 @@
   <string name="map_view_link_text">Op in kaart besjen</string>
   <string name="other_languages_indication_text">Yn in oare taal lêze</string>
   <string name="language_count_link_text">Beskikber yn %d oare talen</string>
-  <string name="content_license_cc_by_sa">CC BY-SA 3.0</string>
-  <string name="edit_save_action_license_logged_in">Mei it publisearjen, stimme jo yn mei de &lt;a href=\"%1$s\"&gt;Gebrûksbetingsten&lt;/a&gt;, en om jo bydragen ûnwerroplik frij te jaan ûnder de lisinsje &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt;.</string>
-  <string name="edit_save_action_license_anon">Mei it publisearjen, stimme jo yn mei de &lt;a href=\"%1$s\"&gt;Gebrûksbetingsten&lt;/a&gt;, en om jo bydragen ûnwerroplik frij te jaan ûnder de lisinsje &lt;a href=\"%2$s/\"&gt;CC BY-SA 3.0&lt;/a&gt;. Bewurkings ferskine ûnder it YP-adres fan jo apparaat. At jo jo &lt;a href=\"https://#login\"&gt;oanmelde&lt;/a&gt;, beskermet dat de priveesfear.</string>
+  <string name="edit_save_action_license_logged_in" fuzzy="true">Mei it publisearjen, stimme jo yn mei de &lt;a href=\"%1$s\"&gt;Gebrûksbetingsten&lt;/a&gt;, en om jo bydragen ûnwerroplik frij te jaan ûnder de lisinsje &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt;.</string>
+  <string name="edit_save_action_license_anon" fuzzy="true">Mei it publisearjen, stimme jo yn mei de &lt;a href=\"%1$s\"&gt;Gebrûksbetingsten&lt;/a&gt;, en om jo bydragen ûnwerroplik frij te jaan ûnder de lisinsje &lt;a href=\"%2$s/\"&gt;CC BY-SA 3.0&lt;/a&gt;. Bewurkings ferskine ûnder it YP-adres fan jo apparaat. At jo jo &lt;a href=\"https://#login\"&gt;oanmelde&lt;/a&gt;, beskermet dat de priveesfear.</string>
   <string name="preference_title_language">Wikipedy-talen</string>
   <string name="langlinks_filter_hint">Sykje</string>
   <string name="langlinks_empty">Dizze side is net yn oare talen beskikber.</string>
@@ -144,7 +144,7 @@
   <string name="create_account_passwords_mismatch_error">De wachtwurden ferskille</string>
   <string name="create_account_email_error">Unjildich e-mailadres</string>
   <string name="create_account_username_error">Unjildige tekens yn \'e meidochnamme</string>
-  <string name="create_account_password_error">It wachtwurd is ûnjildich</string>
+  <string name="create_account_password_error" fuzzy="true">It wachtwurd is ûnjildich</string>
   <string name="create_account_generic_error">Koe it akkount net oanmeitsje</string>
   <string name="create_account_next">Fierder</string>
   <string name="email_recommendation_dialog_title">Akkount oanmeitsje sûnder e-mailadres?</string>
@@ -170,9 +170,6 @@
   <string name="preference_summary_sync_reading_lists_from_account">Lêslisten mei oare apparaten syngronisearje troch se te bewarjen yn jo Wikipedy-akkount \"%s\"</string>
   <string name="preference_dialog_of_turning_off_reading_list_sync_title">Syngronisearre lêslisten fan \"%s\" fuorthelje?</string>
   <string name="preference_dialog_of_turning_off_reading_list_sync_text">Sa wiskje jo folslein alle earder syngronisearre lêslisten fan \'e opslach om utens. Alle syngronisearre listen út jo akkount \"%s\" fuorthelje?</string>
-  <string name="preferences_privacy_settings_heading">Priveesfear</string>
-  <string name="preference_title_eventlogging_opt_in">Gebrûksrapporten ferstjoere</string>
-  <string name="preference_summary_eventlogging_opt_in">Wikimedia tastean om, ta ferbettering fan \'e app, ynformaasje te sammeljen oer hoe\'t jo him brûke</string>
   <string name="preference_title_auto_upload_crash_reports">Steuringsrapporten ferstjoere</string>
   <string name="preference_summary_auto_upload_crash_reports">De app tastean om automatysk steuringsrapporten te ferstjoeren oan in treddepartij-tsjinstferliener, sadat wy jo probleem mei de app besjen kinne, en de flater flugger en makliker ferhelpe.</string>
   <string name="editing_error_spamblacklist">Keppelings nei útsletten domeinen (%s) ûntdutsen. Helje dy graach fuort, en besykje it nochris.</string>
@@ -195,17 +192,17 @@
   <string name="offline_reading_and_data_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ#Offline_reading_and_data</string>
   <string name="android_app_faq_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ</string>
   <string name="android_app_request_an_account_url">https://fy.wikipedia.org/wiki/Wikipedy:Gasteboek</string>
-  <string name="cc_by_sa_3_url">https://creativecommons.org/licenses/by-sa/3.0/</string>
-  <string name="cc_0_url">https://creativecommons.org/publicdomain/zero/1.0/</string>
-  <string name="android_app_edit_help_url">https://m.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits</string>
-  <string name="suggested_edits_image_tags_help_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits#Image_tags</string>
+  <string name="cc_by_sa_4_url">https://creativecommons.org/licenses/by-sa/4.0/deed.fy</string>
+  <string name="cc_0_url">https://creativecommons.org/publicdomain/zero/1.0/deed.fy</string>
+  <string name="android_app_edit_help_url" fuzzy="true">https://m.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits</string>
+  <string name="suggested_edits_image_tags_help_url" fuzzy="true">https://www.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits#Image_tags</string>
   <string name="about_libraries_heading">Brûkte subprogrammatuer</string>
   <string name="about_contributors_heading">Bydragers</string>
   <string name="about_contributors">&lt;a href=\"https://www.mediawiki.org/wiki/Wikimedia_Apps/Team/Android\"&gt;Tiimside&lt;/a&gt;</string>
   <string name="about_translators_heading">Oersetters</string>
   <string name="about_translators_translatewiki">Dizze app is ferfryske troch de frijwillige oersetters fan &lt;a href=\"https://translatewiki.net\"&gt;translatewiki.net&lt;/a&gt;.</string>
   <string name="about_app_license_heading">Lisinsje</string>
-  <string name="about_app_license">Boarnekoade beskikber op &lt;a href=\"https://gerrit.wikimedia.org/r/#/admin/projects/apps/android/wikipedia\"&gt;Gerrit&lt;/a&gt; en &lt;a href=\"https://github.com/wikimedia/apps-android-wikipedia\"&gt;GitHub&lt;/a&gt; ûnder de &lt;a href=\"https://phabricator.wikimedia.org/diffusion/APAW/browse/master/COPYING?view=raw\"&gt;Apache 2.0-Lisinsje&lt;/a&gt;. At net oars oanjûn wurdt, is de ynhâld beskikber ûnder de lisinsje &lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Text_of_Creative_Commons_Attribution-ShareAlike_3.0_Unported_License\"&gt;Creative Commons Nammefermelding-Lyk diele&lt;/a&gt;.</string>
+  <string name="about_app_license" fuzzy="true">Boarnekoade beskikber op &lt;a href=\"https://gerrit.wikimedia.org/r/#/admin/projects/apps/android/wikipedia\"&gt;Gerrit&lt;/a&gt; en &lt;a href=\"https://github.com/wikimedia/apps-android-wikipedia\"&gt;GitHub&lt;/a&gt; ûnder de &lt;a href=\"https://phabricator.wikimedia.org/diffusion/APAW/browse/master/COPYING?view=raw\"&gt;Apache 2.0-Lisinsje&lt;/a&gt;. At net oars oanjûn wurdt, is de ynhâld beskikber ûnder de lisinsje &lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Text_of_Creative_Commons_Attribution-ShareAlike_3.0_Unported_License\"&gt;Creative Commons Nammefermelding-Lyk diele&lt;/a&gt;.</string>
   <string name="about_wmf">In produkt fan \'e &lt;a href=\"https://wikimediafoundation.org/\"&gt;Wikimedia Foundation&lt;/a&gt;</string>
   <string name="about_activity_title">Oer</string>
   <string name="edit_abandon_confirm">De side is wizige. Wolle jo wier ôfslute sûnder jo feroarings te bewarjen?</string>
@@ -394,10 +391,6 @@
     <item quantity="one">%1$d fan 1 artikel ôfline beskikber, %3$.2f MB</item>
     <item quantity="other">%1$d fan %2$d artikels ôfline beskikber, %3$.2f MB</item>
   </plurals>
-  <string name="format_reading_list_statistical_summary_singular">1 artikel, %1$.2f MB</string>
-  <string name="format_reading_list_statistical_summary_plural">%1$d artikels, %2$.2f MB</string>
-  <string name="format_reading_list_statistical_detail_singular">%1$d fan 1 artikel ôfline beskikber, %2$.2f MB</string>
-  <string name="format_reading_list_statistical_detail_plural">%1$d fan %2$d artikels ôfline beskikber, %3$.2f MB</string>
   <string name="reading_list_sort">Sortearje</string>
   <string name="reading_list_sort_ellipsis">Sortearje op …</string>
   <string name="reading_list_sort_by_name">Sortearje op namme</string>
@@ -428,12 +421,6 @@
   <string name="reading_list_deleted">%s wiske</string>
   <string name="saved_list_empty_title">Noch gjin bewarre siden</string>
   <string name="reading_lists_empty_message">Set artikels op in list om letter te lêzen, sels sûnder netwurkferbining.</string>
-  <string name="reading_lists_onboarding_intro">Set artikels op in list om letter te lêzen, sels sûnder netwurkferbining!</string>
-  <string name="reading_lists_onboarding_for_example">Bygelyks</string>
-  <string name="reading_lists_onboarding_example1">Reisbestimmings</string>
-  <string name="reading_lists_onboarding_example2">Leaflingsbisten</string>
-  <string name="reading_lists_onboarding_example3">Romteûndersyk</string>
-  <string name="reading_lists_onboarding_got_it">Begrepen</string>
   <string name="reading_list_empty">Jo hawwe gjin artikels oan dizze list tafoege.</string>
   <string name="reading_list_article_offline">Ofline beskikber</string>
   <string name="reading_list_article_make_offline">Dit artikel ôfline beskikber meitsje</string>
@@ -571,7 +558,7 @@
   <string name="preference_title_notification_mention">Neamd wurde</string>
   <string name="preference_summary_notification_mention">Immen neamt jo op in side</string>
   <string name="preference_title_notification_user_talk">Oerlisside</string>
-  <string name="preference_summary_notification_user_talk">Boadskippen op oerlissiden</string>
+  <string name="preference_summary_notification_user_talk" fuzzy="true">Boadskippen op oerlissiden</string>
   <string name="view_because_you_read_card_title">Om\'t jo dit lêzen hawwe</string>
   <string name="view_random_card_title">Samar wat</string>
   <string name="view_random_article_card_title">Samar in artikel</string>
@@ -717,7 +704,6 @@
   <string name="suggested_edits_feed_card_add_translation_in_language_button">Artikelbeskriuwing taheakje (%s)</string>
   <string name="suggested_edits_tasks_onboarding_get_started">Begjinne</string>
   <string name="suggested_edits_image_preview_dialog_caption_in_language_title">Ofbyldbyskrift (%s)</string>
-  <string name="suggested_edits_image_preview_dialog_description_in_language_title">Ofbyldbeskriuwing (%s)</string>
   <string name="suggested_edits_image_preview_dialog_image">Ofbylding</string>
   <string name="suggested_edits_image_preview_dialog_artist">Keunstner</string>
   <string name="suggested_edits_image_preview_dialog_tags">Lebels</string>
@@ -794,7 +780,7 @@
   <string name="suggested_edits_ip_blocked_title">YP útsletten</string>
   <string name="suggested_edits_last_edited">Lêst bewurke</string>
   <string name="suggested_edits_last_edited_never">Nea</string>
-  <string name="suggested_edits_task_new">nij</string>
+  <string name="suggested_edits_task_new" fuzzy="true">nij</string>
   <string name="suggested_edits_cc0_notice">Mei it publisearjen, stimme jo yn mei de &lt;a href=\"%1$s\"&gt;gebrûksbetingsten&lt;/a&gt;, en om dizze bydrage ûnwerroplik frij te jaan ûnder de lisinsje &lt;a href=\"%2$s\"&gt;CC0&lt;/a&gt;.</string>
   <string name="suggested_edits_reactivation_notification_title">Bewurksuggestjes</string>
   <string name="suggested_edits_reactivation_notification_stage_one">Tank foar jo Wikipedy-bewurkings! Wêrom ek net de tried wer opnimme?</string>
@@ -860,8 +846,6 @@
   <string name="onboarding_explore_text">Dûk yn \'e Wikipedy-kninehoale mei in altyd bywurke Ferkenner-oanfier. &lt;br/&gt; &lt;b&gt;Personalisearje&lt;/b&gt; de oanfier nei wêr\'t jo niget oan hawwe – oft dat no learen oer histoaryske barrens &lt;b&gt;Op dizze dei&lt;/b&gt; is, of de dobbelstien smiten foar &lt;b&gt;Samar wat&lt;/b&gt;.</string>
   <string name="onboarding_reading_list_sync_title">Lêslisten mei syngronisaasje</string>
   <string name="onboarding_reading_list_sync_text_v2">Jo kinne lêslisten meitsje fan artikels dy\'t jo letter lêze wolle, sels sûnder netwurkferbining. &lt;br/&gt;Meld jo oan op jo Wikipedy-akkount en syngronisearje jo lêslisten. &lt;a href=\"#login\"&gt;Kom by de Wikipedy&lt;/a&gt;</string>
-  <string name="onboarding_analytics_title">Anonime data ferstjoere</string>
-  <string name="onboarding_analytics_offline_text">Help de app better te meitsjen, troch ús op \'e hichte te hâlden hoe\'t jo him brûke. De sammele data is anonym. &lt;a href=\"#privacy\"&gt;Mear witte&lt;/a&gt;</string>
   <string name="onboarding_analytics_switch_title">Gebrûksdata ferstjoere</string>
   <string name="onboarding_got_it">Begrepen</string>
   <string name="onboarding_multilingual_secondary_text">Wy hawwe it folgjende op jo apparaat fûn:</string>
@@ -945,12 +929,10 @@
   <string name="talk_message_empty">It berjocht kin net leech wêze.</string>
   <string name="talk_subject_empty">It ûnderwerp kin net leech wêze.</string>
   <string name="menu_option_share_edit">Bewurking diele</string>
-  <string name="menu_option_user_profile">Meidoggerside %s</string>
   <string name="menu_option_user_contributions">Bydragen fan %s</string>
   <string name="watchlist_details_watching_label">Folge</string>
   <string name="watchlist_details_watch_label">Folgje</string>
   <string name="thank_label">Betankje</string>
-  <string name="go_to_user_page">Nei meidoggerside gean</string>
   <string name="thank_dialog_title_text">Publyklik in betankje stjoere</string>
   <string name="thank_dialog_text">Betankjes bringe op noflike wize jo wurdearring oer foar it wurk fan ien op \'e Wikipedy. Betankjes kinne net ynlutsen wurde en elkenien kin se sjen.</string>
   <string name="thank_dialog_positive_button_text">Betankje stjoere</string>

@@ -1,23 +1,28 @@
 buildscript {
-    ext.kotlin_version = '1.4.30'
+    ext.kotlin_version = '1.9.23'
     repositories {
-        jcenter()
         google()
+        mavenCentral()
         mavenLocal()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:4.1.2'
+        classpath 'com.android.tools.build:gradle:8.3.2'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.google.gms:google-services:4.3.5'
+        classpath "org.jetbrains.kotlin:kotlin-serialization:$kotlin_version"
+        classpath 'com.google.gms:google-services:4.4.1'
     }
+}
+
+plugins {
+    id 'com.google.devtools.ksp' version '1.9.23-1.0.20' apply false
 }
 
 allprojects {
     repositories {
-        jcenter()
-        maven { url "https://jitpack.io" }
         google()
+        mavenCentral()
         mavenLocal()
-        maven { url "https://raw.githubusercontent.com/userzoom/UserZoomSDK-Android/master" }
+        maven { url "https://jitpack.io" }
+        maven { url "GPR_PACKAGE_URL" }
     }
 }

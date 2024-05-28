@@ -7,12 +7,18 @@ import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.*
+import android.view.View.GONE
+import android.view.View.OnClickListener
+import android.view.View.TEXT_ALIGNMENT_CENTER
+import android.view.View.VISIBLE
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.Toast
-import androidx.fragment.app.Fragment
+import androidx.core.text.method.LinkMovementMethodCompat
+import androidx.core.view.children
+import androidx.core.widget.ImageViewCompat
 import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.wikipedia.Constants
@@ -20,50 +26,44 @@ import org.wikipedia.Constants.InvokeSource
 import org.wikipedia.R
 import org.wikipedia.WikipediaApp
 import org.wikipedia.activity.FragmentUtil
-import org.wikipedia.analytics.EditFunnel
-import org.wikipedia.analytics.SuggestedEditsFunnel
+import org.wikipedia.analytics.eventplatform.EditAttemptStepEvent
+import org.wikipedia.analytics.eventplatform.ImageRecommendationsEvent
+import org.wikipedia.commons.FilePageActivity
 import org.wikipedia.csrf.CsrfTokenClient
 import org.wikipedia.databinding.FragmentSuggestedEditsImageTagsItemBinding
-import org.wikipedia.dataclient.Service
 import org.wikipedia.dataclient.ServiceFactory
 import org.wikipedia.dataclient.WikiSite
 import org.wikipedia.dataclient.mwapi.MwQueryPage
-import org.wikipedia.dataclient.mwapi.media.MediaHelper
-import org.wikipedia.descriptions.DescriptionEditActivity.Action.ADD_IMAGE_TAGS
-import org.wikipedia.login.LoginClient.LoginFailedException
-import org.wikipedia.page.LinkMovementMethodExt
+import org.wikipedia.descriptions.DescriptionEditActivity
+import org.wikipedia.descriptions.DescriptionEditFragment
+import org.wikipedia.language.LanguageUtil
 import org.wikipedia.page.PageTitle
 import org.wikipedia.settings.Prefs
 import org.wikipedia.suggestededits.provider.EditingSuggestionsProvider
-import org.wikipedia.util.*
+import org.wikipedia.util.DimenUtil
+import org.wikipedia.util.FeedbackUtil
+import org.wikipedia.util.ImageUrlUtil
 import org.wikipedia.util.L10nUtil.setConditionalLayoutDirection
+import org.wikipedia.util.ResourceUtil
+import org.wikipedia.util.StringUtil
 import org.wikipedia.util.log.L
 import org.wikipedia.views.ImageZoomHelper
 import org.wikipedia.views.ViewUtil
-import java.util.*
-import kotlin.collections.ArrayList
+import java.util.UUID
 
 class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundButton.OnCheckedChangeListener, OnClickListener, SuggestedEditsImageTagDialog.Callback {
-    interface Callback {
-        fun getLangCode(): String
-        fun getSinglePage(): MwQueryPage?
-        fun updateActionButton()
-        fun nextPage(sourceFragment: Fragment?)
-        fun logSuccess()
-    }
 
     private var _binding: FragmentSuggestedEditsImageTagsItemBinding? = null
     private val binding get() = _binding!!
 
-    var publishing: Boolean = false
-    var publishSuccess: Boolean = false
-    private var csrfClient: CsrfTokenClient = CsrfTokenClient(WikiSite(Service.COMMONS_URL))
+    var publishing = false
+    private var publishSuccess = false
     private var page: MwQueryPage? = null
-    private val tagList: MutableList<MwQueryPage.ImageLabel> = ArrayList()
-    private var wasCaptionLongClicked: Boolean = false
-    private var lastSearchTerm: String = ""
-    var invokeSource: InvokeSource = InvokeSource.SUGGESTED_EDITS
-    private var funnel: EditFunnel? = null
+    private val pageTitle get() = PageTitle(page!!.title, Constants.commonsWikiSite)
+    private val tagList = mutableListOf<ImageTag>()
+    private var wasCaptionLongClicked = false
+    private var lastSearchTerm = ""
+    var invokeSource = InvokeSource.SUGGESTED_EDITS
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         super.onCreateView(inflater, container, savedInstanceState)
@@ -88,21 +88,24 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
         binding.publishOverlayContainer.setBackgroundColor(transparency.toInt() or (ResourceUtil.getThemedColor(requireContext(), R.attr.paper_color) and 0xffffff))
         binding.publishOverlayContainer.visibility = GONE
 
-        val colorStateList = ColorStateList(arrayOf(intArrayOf()),
-                intArrayOf(if (WikipediaApp.getInstance().currentTheme.isDark) Color.WHITE else ResourceUtil.getThemedColor(requireContext(), R.attr.colorAccent)))
+        val colorStateList = ColorStateList.valueOf(if (WikipediaApp.instance.currentTheme.isDark) Color.WHITE else ResourceUtil.getThemedColor(requireContext(), R.attr.progressive_color))
         binding.publishProgressBar.progressTintList = colorStateList
         binding.publishProgressBarComplete.progressTintList = colorStateList
-        binding.publishProgressCheck.imageTintList = colorStateList
+        ImageViewCompat.setImageTintList(binding.publishProgressCheck, colorStateList)
         binding.publishProgressText.setTextColor(colorStateList)
 
         binding.tagsLicenseText.text = StringUtil.fromHtml(getString(R.string.suggested_edits_cc0_notice,
                 getString(R.string.terms_of_use_url), getString(R.string.cc_0_url)))
-        binding.tagsLicenseText.movementMethod = LinkMovementMethodExt.getInstance()
+        binding.tagsLicenseText.movementMethod = LinkMovementMethodCompat.getInstance()
 
         binding.imageView.setOnClickListener {
-            if (Prefs.shouldShowImageZoomTooltip()) {
-                Prefs.setShouldShowImageZoomTooltip(false)
+            if (Prefs.showImageZoomTooltip) {
+                Prefs.showImageZoomTooltip = false
                 FeedbackUtil.showToastOverView(binding.imageView, getString(R.string.suggested_edits_image_zoom_tooltip), Toast.LENGTH_LONG)
+            } else {
+                val pageTitle = pageTitle
+                pageTitle.wikiSite = WikiSite.forLanguageCode(WikipediaApp.instance.appOrSystemLanguageCode)
+                startActivity(FilePageActivity.newIntent(requireContext(), pageTitle))
             }
         }
 
@@ -137,11 +140,11 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
         disposables.add(EditingSuggestionsProvider.getNextImageWithMissingTags()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe({ page ->
-                    this.page = page
+                .subscribe({
+                    this.page = it
                     updateContents()
                     updateTagChips()
-                }, { this.setErrorState(it) })!!)
+                }, { setErrorState(it) }))
     }
 
     private fun setErrorState(t: Throwable) {
@@ -160,25 +163,26 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
             return
         }
 
-        funnel = EditFunnel(WikipediaApp.getInstance(), PageTitle(page!!.title(), WikiSite(Service.COMMONS_URL)))
-
         binding.tagsLicenseText.visibility = GONE
         binding.tagsHintText.visibility = VISIBLE
         ImageZoomHelper.setViewZoomable(binding.imageView)
 
         ViewUtil.loadImage(binding.imageView, ImageUrlUtil.getUrlForPreferredSize(page!!.imageInfo()!!.thumbUrl, Constants.PREFERRED_CARD_THUMBNAIL_SIZE))
 
-        disposables.add(MediaHelper.getImageCaptions(page!!.title())
+        disposables.add(
+                ServiceFactory.get(Constants.commonsWikiSite).getWikidataEntityTerms(page!!.title, LanguageUtil.convertToUselangIfNeeded(callback().getLangCode()))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe { captions ->
-                    if (captions.containsKey(callback().getLangCode())) {
-                        binding.imageCaption.text = captions[callback().getLangCode()]
+                .subscribe { response ->
+                    val caption = response.query?.firstPage()?.entityTerms?.label?.firstOrNull()
+                    if (!caption.isNullOrEmpty()) {
+                        binding.imageCaption.text = caption
                         binding.imageCaption.visibility = VISIBLE
                     } else {
-                        if (page!!.imageInfo() != null && page!!.imageInfo()!!.metadata != null) {
+                        if (page?.imageInfo()?.metadata != null) {
                             binding.imageCaption.text = StringUtil.fromHtml(page!!.imageInfo()!!.metadata!!.imageDescription()).toString().trim()
                             binding.imageCaption.visibility = VISIBLE
+                            binding.imageView.contentDescription = binding.imageCaption.text
                         } else {
                             binding.imageCaption.visibility = GONE
                         }
@@ -204,11 +208,11 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
             if (publishSuccess) {
                 chip.isEnabled = false
                 if (chip.isChecked) {
-                    chip.setChipBackgroundColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.color_group_57))
-                    chip.setChipStrokeColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.color_group_58))
+                    chip.setChipBackgroundColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.addition_color))
+                    chip.setChipStrokeColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.success_color))
                 } else {
-                    chip.setChipBackgroundColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.chip_background_color))
-                    chip.setChipStrokeColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.chip_background_color))
+                    chip.setChipBackgroundColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.border_color))
+                    chip.setChipStrokeColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.border_color))
                 }
             }
         }
@@ -217,21 +221,21 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
         callback().updateActionButton()
     }
 
-    private fun addChip(label: MwQueryPage.ImageLabel?, typeface: Typeface): Chip {
+    private fun addChip(label: ImageTag?, typeface: Typeface): Chip {
         val chip = Chip(requireContext())
         chip.text = label?.label ?: getString(R.string.suggested_edits_image_tags_add_tag)
         chip.textAlignment = TEXT_ALIGNMENT_CENTER
-        chip.setChipBackgroundColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.chip_background_color))
+        chip.setChipBackgroundColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.border_color))
         chip.chipStrokeWidth = DimenUtil.dpToPx(1f)
-        chip.setChipStrokeColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.chip_background_color))
-        chip.setTextColor(ResourceUtil.getThemedColor(requireContext(), R.attr.material_theme_primary_color))
+        chip.setChipStrokeColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.border_color))
+        chip.setTextColor(ResourceUtil.getThemedColor(requireContext(), R.attr.primary_color))
         chip.typeface = typeface
         chip.isCheckable = true
         chip.setChipIconResource(R.drawable.ic_chip_add_24px)
         chip.iconEndPadding = 0f
         chip.textStartPadding = DimenUtil.dpToPx(2f)
         chip.chipIconSize = DimenUtil.dpToPx(24f)
-        chip.chipIconTint = ColorStateList.valueOf(ResourceUtil.getThemedColor(requireContext(), R.attr.material_theme_de_emphasised_color))
+        chip.chipIconTint = ResourceUtil.getThemedColorStateList(requireContext(), R.attr.placeholder_color)
         chip.setCheckedIconResource(R.drawable.ic_chip_check_24px)
         chip.setOnCheckedChangeListener(this)
         chip.setOnClickListener(this)
@@ -252,10 +256,18 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
         return chip
     }
 
-    companion object {
-        fun newInstance(): SuggestedEditsItemFragment {
-            return SuggestedEditsImageTagsFragment()
+    override fun onBackPressed(): Boolean {
+        if (!atLeastOneTagChecked()) {
+            return true
         }
+        MaterialAlertDialogBuilder(requireActivity())
+            .setCancelable(false)
+            .setTitle(R.string.talk_new_topic_exit_dialog_title)
+            .setMessage(R.string.suggested_edits_image_tags_exit_dialog_message)
+            .setPositiveButton(R.string.edit_abandon_confirm_yes) { _, _ -> requireActivity().finish() }
+            .setNegativeButton(R.string.edit_abandon_confirm_no, null)
+            .show()
+        return false
     }
 
     override fun onClick(v: View?) {
@@ -271,23 +283,23 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
     override fun onCheckedChanged(button: CompoundButton?, isChecked: Boolean) {
         val chip = button as Chip
         if (chip.isChecked) {
-            chip.setChipBackgroundColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.color_group_55))
-            chip.setChipStrokeColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.color_group_56))
+            chip.setChipBackgroundColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.background_color))
+            chip.setChipStrokeColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.progressive_color))
             chip.isChipIconVisible = false
         } else {
-            chip.setChipBackgroundColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.chip_background_color))
-            chip.setChipStrokeColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.chip_background_color))
+            chip.setChipBackgroundColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.border_color))
+            chip.setChipStrokeColorResource(ResourceUtil.getThemedAttributeId(requireContext(), R.attr.border_color))
             chip.isChipIconVisible = true
         }
         if (chip.tag != null) {
-            (chip.tag as MwQueryPage.ImageLabel).isSelected = chip.isChecked
+            (chip.tag as ImageTag).isSelected = chip.isChecked
         }
 
         updateLicenseTextShown()
         callback().updateActionButton()
     }
 
-    override fun onSearchSelect(item: MwQueryPage.ImageLabel) {
+    override fun onSearchSelect(item: ImageTag) {
         var exists = false
         for (tag in tagList) {
             if (tag.wikidataId == item.wikidataId) {
@@ -312,7 +324,7 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
             return
         }
 
-        val acceptedLabels = ArrayList<MwQueryPage.ImageLabel>()
+        val acceptedLabels = mutableListOf<ImageTag>()
         val iterator = tagList.iterator()
         while (iterator.hasNext()) {
             val tag = iterator.next()
@@ -331,7 +343,7 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
         publishing = true
         publishSuccess = false
 
-        funnel?.logSaveAttempt()
+        EditAttemptStepEvent.logSaveAttempt(pageTitle, EditAttemptStepEvent.INTERFACE_OTHER)
 
         binding.publishProgressText.setText(R.string.suggested_edits_image_tags_publishing)
         binding.publishProgressCheck.visibility = GONE
@@ -339,66 +351,59 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
         binding.publishProgressBarComplete.visibility = GONE
         binding.publishProgressBar.visibility = VISIBLE
 
-        val commonsSite = WikiSite(Service.COMMONS_URL)
-
-        csrfClient.request(false, object : CsrfTokenClient.Callback {
-            override fun success(token: String) {
-
-                val mId = "M" + page!!.pageId()
-                var claimStr = "{\"claims\":["
-                var commentStr = "/* add-depicts: "
-                var first = true
-                for (label in acceptedLabels) {
-                    if (!first) {
-                        claimStr += ","
-                    }
-                    if (!first) {
-                        commentStr += ","
-                    }
-                    first = false
-                    claimStr += "{\"mainsnak\":" +
-                            "{\"snaktype\":\"value\",\"property\":\"P180\"," +
-                            "\"datavalue\":{\"value\":" +
-                            "{\"entity-type\":\"item\",\"id\":\"${label.wikidataId}\"}," +
-                            "\"type\":\"wikibase-entityid\"},\"datatype\":\"wikibase-item\"}," +
-                            "\"type\":\"statement\"," +
-                            "\"id\":\"${mId}\$${UUID.randomUUID()}\"," +
-                            "\"rank\":\"normal\"}"
-                    commentStr += label.wikidataId + "|" + label.label.replace("|", "").replace(",", "")
-                }
-                claimStr += "]}"
-                commentStr += " */"
-
-                disposables.add(ServiceFactory.get(commonsSite).postEditEntity(mId, token, claimStr, commentStr, null)
-                        .subscribeOn(Schedulers.io())
-                        .observeOn(AndroidSchedulers.mainThread())
-                        .doAfterTerminate {
-                            publishing = false
+        disposables.add(CsrfTokenClient.getToken(Constants.commonsWikiSite)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe({ token ->
+                    val mId = "M" + page!!.pageId
+                    var claimStr = "{\"claims\":["
+                    var commentStr = "/* add-depicts: "
+                    var first = true
+                    for (label in acceptedLabels) {
+                        if (!first) {
+                            claimStr += ","
                         }
-                        .subscribe({
-                            if (it.entity != null) {
-                                funnel?.logSaved(it.entity!!.lastRevId, invokeSource.getName())
+                        if (!first) {
+                            commentStr += ","
+                        }
+                        first = false
+                        claimStr += "{\"mainsnak\":" +
+                                "{\"snaktype\":\"value\",\"property\":\"P180\"," +
+                                "\"datavalue\":{\"value\":" +
+                                "{\"entity-type\":\"item\",\"id\":\"${label.wikidataId}\"}," +
+                                "\"type\":\"wikibase-entityid\"},\"datatype\":\"wikibase-item\"}," +
+                                "\"type\":\"statement\"," +
+                                "\"id\":\"${mId}\$${UUID.randomUUID()}\"," +
+                                "\"rank\":\"normal\"}"
+                        commentStr += label.wikidataId + "|" + label.label.replace("|", "").replace(",", "")
+                    }
+                    claimStr += "]}"
+                    commentStr += " */" + DescriptionEditFragment.SUGGESTED_EDITS_IMAGE_TAGS_COMMENT
+
+                    disposables.add(ServiceFactory.get(Constants.commonsWikiSite).postEditEntity(mId, token, claimStr, commentStr, null)
+                            .subscribeOn(Schedulers.io())
+                            .observeOn(AndroidSchedulers.mainThread())
+                            .doAfterTerminate {
+                                publishing = false
                             }
-                            publishSuccess = true
-                            onSuccess()
-                        }, { caught ->
-                            onError(caught)
-                        })
-                )
-            }
-
-            override fun failure(caught: Throwable) {
-                onError(caught)
-            }
-
-            override fun twoFactorPrompt() {
-                onError(LoginFailedException(resources.getString(R.string.login_2fa_other_workflow_error_msg)))
-            }
-        })
+                            .subscribe({
+                                if (it.entity != null) {
+                                    EditAttemptStepEvent.logSaveSuccess(pageTitle, EditAttemptStepEvent.INTERFACE_OTHER)
+                                }
+                                publishSuccess = true
+                                ImageRecommendationsEvent.logEditSuccess(DescriptionEditActivity.Action.ADD_IMAGE_TAGS,
+                                    "commons", it.entity?.lastRevId ?: 0)
+                                onSuccess()
+                            }, {
+                                onError(it)
+                            })
+                    )
+                }, {
+                    onError(it)
+                }))
     }
 
     private fun onSuccess() {
-        SuggestedEditsFunnel.get().success(ADD_IMAGE_TAGS)
 
         val duration = 500L
         binding.publishProgressBar.alpha = 1f
@@ -434,9 +439,7 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
     }
 
     private fun onError(caught: Throwable) {
-        // TODO: expand this a bit.
-        SuggestedEditsFunnel.get().failure(ADD_IMAGE_TAGS)
-        funnel?.logError(caught.localizedMessage)
+        EditAttemptStepEvent.logSaveFailure(pageTitle, EditAttemptStepEvent.INTERFACE_OTHER)
         binding.publishOverlayContainer.visibility = GONE
         FeedbackUtil.showError(requireActivity(), caught)
     }
@@ -464,26 +467,11 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
     }
 
     private fun atLeastOneTagChecked(): Boolean {
-        var atLeastOneChecked = false
-        for (i in 0 until binding.tagsChipGroup.childCount) {
-            val chip = binding.tagsChipGroup.getChildAt(i) as Chip
-            if (chip.isChecked) {
-                atLeastOneChecked = true
-                break
-            }
-        }
-        return atLeastOneChecked
+        return binding.tagsChipGroup.children.filterIsInstance<Chip>().any { it.isChecked }
     }
 
     override fun publishEnabled(): Boolean {
-        var acceptedCount = 0
-        for (i in 0 until binding.tagsChipGroup.childCount) {
-            val chip = binding.tagsChipGroup.getChildAt(i) as Chip
-            if (chip.isChecked) {
-                acceptedCount++
-            }
-        }
-        return !publishSuccess && acceptedCount > 0
+        return !publishSuccess && atLeastOneTagChecked()
     }
 
     override fun publishOutlined(): Boolean {
@@ -495,5 +483,11 @@ class SuggestedEditsImageTagsFragment : SuggestedEditsItemFragment(), CompoundBu
 
     private fun callback(): Callback {
         return FragmentUtil.getCallback(this, Callback::class.java)!!
+    }
+
+    companion object {
+        fun newInstance(): SuggestedEditsItemFragment {
+            return SuggestedEditsImageTagsFragment()
+        }
     }
 }

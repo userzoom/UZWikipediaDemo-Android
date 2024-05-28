@@ -3,6 +3,7 @@ package org.wikipedia.theme
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import org.wikipedia.Constants
 import org.wikipedia.activity.SingleFragmentActivity
@@ -10,16 +11,15 @@ import org.wikipedia.page.ExclusiveBottomSheetPresenter
 
 class ThemeFittingRoomActivity : SingleFragmentActivity<ThemeFittingRoomFragment>(), ThemeChooserDialog.Callback {
     private var themeChooserDialog: ThemeChooserDialog? = null
-    private val bottomSheetPresenter = ExclusiveBottomSheetPresenter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
             themeChooserDialog = ThemeChooserDialog.newInstance(Constants.InvokeSource.SETTINGS)
-            bottomSheetPresenter.show(supportFragmentManager, themeChooserDialog!!)
+            ExclusiveBottomSheetPresenter.show(supportFragmentManager, themeChooserDialog!!)
         }
 
-        // Don't let changed theme affects the status bar color and navigation bar color
+        // Don't let changed theme affect the status bar color and navigation bar color
         setStatusBarColor(ContextCompat.getColor(this, android.R.color.black))
         setNavigationBarColor(ContextCompat.getColor(this, android.R.color.black))
     }
@@ -29,15 +29,19 @@ class ThemeFittingRoomActivity : SingleFragmentActivity<ThemeFittingRoomFragment
     }
 
     override fun onToggleDimImages() {
-        recreate()
+        ActivityCompat.recreate(this)
+    }
+
+    override fun onToggleReadingFocusMode() {
     }
 
     override fun onCancelThemeChooser() {
         finish()
     }
 
+    override fun onEditingPrefsChanged() { }
+
     companion object {
-        @JvmStatic
         fun newIntent(context: Context): Intent {
             return Intent(context, ThemeFittingRoomActivity::class.java)
         }

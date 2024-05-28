@@ -6,52 +6,66 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="@style/ToolbarStyle.Small" />
+
     <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="?attr/actionBarSize">
+
+    <LinearLayout
         android:id="@+id/edit_section_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:orientation="vertical"
         android:visibility="gone"
         tools:visibility="visible">
 
-        <ScrollView
+        <androidx.core.widget.NestedScrollView
             android:id="@+id/edit_section_scroll"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingStart="@dimen/activity_horizontal_margin"
-            android:paddingEnd="@dimen/activity_horizontal_margin"
-            android:paddingBottom="48dp">
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:scrollbars="vertical">
 
-            <org.wikipedia.views.PlainPasteEditText
+            <org.wikipedia.edit.SyntaxHighlightableEditText
                 android:id="@+id/edit_section_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:gravity="top|start"
+                android:layout_marginEnd="8dp"
                 android:imeOptions="actionNone|flagNoExtractUi"
                 android:inputType="textMultiLine"
-                android:scrollbars="vertical"
-                android:textColor="?attr/primary_text_color"
-                android:textColorHighlight="#FF9632" />
-        </ScrollView>
+                android:lineSpacingExtra="6dp"
+                style="@style/TextInputLayoutStyle.EditSection" />
 
-        <HorizontalScrollView
-            android:id="@+id/edit_keyboard_overlay_container"
-            android:layout_width="match_parent"
+        </androidx.core.widget.NestedScrollView>
+
+        <org.wikipedia.edit.WikiTextKeyboardHeadingsView
+            android:id="@+id/edit_keyboard_overlay_headings"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:background="?android:attr/colorBackground"
-            android:elevation="12dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp">
+            android:background="?attr/paper_color"
+            android:elevation="12dp" />
 
-            <org.wikipedia.views.WikiTextKeyboardView
-                android:id="@+id/edit_keyboard_overlay"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+        <org.wikipedia.edit.WikiTextKeyboardFormattingView
+            android:id="@+id/edit_keyboard_overlay_formatting"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/paper_color"
+            android:elevation="12dp"/>
 
-        </HorizontalScrollView>
+        <org.wikipedia.edit.WikiTextKeyboardView
+            android:id="@+id/edit_keyboard_overlay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/paper_color"
+            android:elevation="12dp"/>
 
-    </FrameLayout>
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -88,54 +102,10 @@
         android:visibility="gone"
         tools:visibility="visible">
 
-        <include layout="@layout/group_captcha" />
+        <include
+            android:id="@+id/captcha_container"
+            layout="@layout/group_captcha" />
 
-    </ScrollView>
-
-    <ScrollView
-        android:id="@+id/edit_section_abusefilter_container"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="?android:windowBackground"
-        android:visibility="gone"
-        tools:visibility="visible">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="?android:windowBackground"
-                android:orientation="vertical">
-
-                <ImageView
-                    android:id="@+id/edit_section_abusefilter_image"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_margin="24dp"
-                    android:contentDescription="@null"
-                    app:srcCompat="@drawable/ic_abusefilter_warn" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/edit_section_abusefilter_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="16dp"
-                android:text="@string/abusefilter_title_warn"
-                android:textAppearance="?android:attr/textAppearanceLarge" />
-
-            <TextView
-                android:id="@+id/edit_section_abusefilter_text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="16dp"
-                android:text="@string/abusefilter_text_warn" />
-        </LinearLayout>
     </ScrollView>
 
     <org.wikipedia.views.WikiErrorView
@@ -149,15 +119,13 @@
         android:orientation="vertical"
         android:visibility="gone" />
 
-    <ProgressBar
+    <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/view_progress_bar"
-        style="@style/Widget.AppCompat.ProgressBar.Horizontal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:indeterminate="true"
-        android:indeterminateTint="?attr/colorAccent"
-        android:progressBackgroundTint="@color/accent30"
         android:visibility="gone"
-        android:layout_marginTop="-6dp"
         tools:visibility="visible" />
+
+    </FrameLayout>
 </FrameLayout>

@@ -2,76 +2,73 @@ package org.wikipedia.util
 
 import android.app.Activity
 import android.content.Context
-import android.graphics.Color
-import android.graphics.Typeface
+import android.content.Intent
+import android.graphics.Rect
 import android.net.Uri
-import android.text.TextUtils
-import android.text.method.LinkMovementMethod
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.OnLongClickListener
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
+import androidx.appcompat.widget.TooltipCompat
+import androidx.core.app.ActivityCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.google.android.material.snackbar.Snackbar
-import com.skydoves.balloon.ArrowConstraints
-import com.skydoves.balloon.ArrowOrientation
-import com.skydoves.balloon.Balloon
-import com.skydoves.balloon.createBalloon
+import com.skydoves.balloon.*
 import org.wikipedia.R
+import org.wikipedia.WikipediaApp
 import org.wikipedia.activity.BaseActivity
-import org.wikipedia.analytics.SuggestedEditsFunnel
+import org.wikipedia.analytics.eventplatform.BreadCrumbLogEvent
+import org.wikipedia.databinding.ViewPlainTextTooltipBinding
 import org.wikipedia.dataclient.WikiSite
 import org.wikipedia.main.MainActivity
+import org.wikipedia.page.LinkMovementMethodExt
 import org.wikipedia.page.PageActivity
-import org.wikipedia.page.PageTitle
+import org.wikipedia.page.edithistory.EditHistoryListActivity
 import org.wikipedia.random.RandomActivity
 import org.wikipedia.readinglist.ReadingListActivity
-import org.wikipedia.staticdata.SpecialAliasData
-import org.wikipedia.staticdata.UserAliasData
 import org.wikipedia.suggestededits.SuggestionsActivity
-import org.wikipedia.util.DimenUtil.isLandscape
-import org.wikipedia.util.DimenUtil.roundedDpToPx
-import java.util.concurrent.TimeUnit
+import org.wikipedia.talk.TalkTopicsActivity
+import org.wikipedia.util.log.L
 
 object FeedbackUtil {
-    @JvmField
-    val LENGTH_DEFAULT = TimeUnit.SECONDS.toMillis(5).toInt()
-
-    @JvmField
-    val LENGTH_MEDIUM = TimeUnit.SECONDS.toMillis(8).toInt()
-    val LENGTH_LONG = TimeUnit.SECONDS.toMillis(15).toInt()
-    private val TOOLBAR_LONG_CLICK_LISTENER = OnLongClickListener { v: View ->
-        showToastOverView(v, v.contentDescription, LENGTH_DEFAULT)
-        true
+    private const val LENGTH_SHORT = 3000
+    private const val LENGTH_DEFAULT = 5000
+    const val LENGTH_MEDIUM = 8000
+    const val LENGTH_LONG = 15000
+    private val TOOLBAR_ON_CLICK_LISTENER = View.OnClickListener { v ->
+        showToastOverView(v, v.contentDescription, LENGTH_SHORT)
     }
 
-    @JvmStatic
-    fun showError(activity: Activity, e: Throwable?) {
-        val error = ThrowableUtil.getAppError(activity, e!!)
-        makeSnackbar(activity, error.error, LENGTH_DEFAULT).show()
+    fun showError(activity: Activity, e: Throwable, wikiSite: WikiSite = WikipediaApp.instance.wikiSite) {
+        val error = ThrowableUtil.getAppError(activity, e)
+        makeSnackbar(activity, error.error, wikiSite = wikiSite).also {
+            if (error.error.length > 200) {
+                it.duration = Snackbar.LENGTH_INDEFINITE
+                it.setAction(android.R.string.ok) { _ ->
+                    it.dismiss()
+                }
+            }
+            it.show()
+        }
     }
 
-    @JvmStatic
     fun showMessageAsPlainText(activity: Activity, possibleHtml: CharSequence) {
         val richText: CharSequence = StringUtil.fromHtml(possibleHtml.toString())
         showMessage(activity, richText.toString())
     }
 
-    @JvmStatic
     fun showMessage(fragment: Fragment, @StringRes text: Int) {
         makeSnackbar(fragment.requireActivity(), fragment.getString(text), Snackbar.LENGTH_LONG).show()
     }
 
-    @JvmStatic
     fun showMessage(fragment: Fragment, text: String) {
         makeSnackbar(fragment.requireActivity(), text, Snackbar.LENGTH_LONG).show()
     }
 
-    @JvmStatic
     fun showMessage(activity: Activity, @StringRes resId: Int) {
         showMessage(activity, activity.getString(resId), Snackbar.LENGTH_LONG)
     }
@@ -80,93 +77,75 @@ object FeedbackUtil {
         showMessage(activity, activity.getString(resId), duration)
     }
 
-    @JvmOverloads
-    @JvmStatic
     fun showMessage(activity: Activity, text: CharSequence, duration: Int = Snackbar.LENGTH_LONG) {
         makeSnackbar(activity, text, duration).show()
     }
 
-    @JvmStatic
     fun showPrivacyPolicy(context: Context) {
         UriUtil.visitInExternalBrowser(context, Uri.parse(context.getString(R.string.privacy_policy_url)))
     }
 
-    @JvmStatic
+    fun showTermsOfUse(context: Context) {
+        UriUtil.visitInExternalBrowser(context, Uri.parse(context.getString(R.string.terms_of_use_url)))
+    }
+
     fun showOfflineReadingAndData(context: Context) {
         UriUtil.visitInExternalBrowser(context, Uri.parse(context.getString(R.string.offline_reading_and_data_url)))
     }
 
-    @JvmStatic
     fun showAboutWikipedia(context: Context) {
         UriUtil.visitInExternalBrowser(context, Uri.parse(context.getString(R.string.about_wikipedia_url)))
     }
 
-    @JvmStatic
     fun showAndroidAppFAQ(context: Context) {
         UriUtil.visitInExternalBrowser(context, Uri.parse(context.getString(R.string.android_app_faq_url)))
     }
 
-    @JvmStatic
     fun showAndroidAppRequestAnAccount(context: Context) {
         UriUtil.visitInExternalBrowser(context, Uri.parse(context.getString(R.string.android_app_request_an_account_url)))
     }
 
-    fun showUserContributionsPage(context: Context, username: String, languageCode: String?) {
-        val title = PageTitle(SpecialAliasData.valueFor(languageCode) + ":" +
-                "Contributions/" + username, WikiSite.forLanguageCode(languageCode!!))
-        UriUtil.visitInExternalBrowser(context, Uri.parse(title.uri))
-    }
-
-    fun showUserProfilePage(context: Context, username: String, languageCode: String?) {
-        val title = PageTitle(UserAliasData.valueFor(languageCode) + ":" +
-                username, WikiSite.forLanguageCode(languageCode!!))
-        UriUtil.visitInExternalBrowser(context, Uri.parse(title.uri))
-    }
-
-    @JvmOverloads
-    @JvmStatic
     fun showAndroidAppEditingFAQ(context: Context,
                                  @StringRes urlStr: Int = R.string.android_app_edit_help_url) {
-        SuggestedEditsFunnel.get().helpOpened()
         UriUtil.visitInExternalBrowser(context, Uri.parse(context.getString(urlStr)))
     }
 
-    @JvmStatic
-    fun showProtectionStatusMessage(activity: Activity, status: String?) {
-        if (TextUtils.isEmpty(status)) {
-            return
-        }
-        val message: String = when (status) {
-            "sysop" -> activity.getString(R.string.page_protected_sysop)
-            "autoconfirmed" -> activity.getString(R.string.page_protected_autoconfirmed)
-            else -> activity.getString(R.string.page_protected_other, status)
-        }
-        showMessage(activity, message)
-    }
-
-    @JvmStatic
-    fun setButtonLongPressToast(vararg views: View) {
-        for (v in views) {
-            v.setOnLongClickListener(TOOLBAR_LONG_CLICK_LISTENER)
+    fun composeFeedbackEmail(context: Context, subject: String, body: String = "") {
+        val intent = Intent()
+            .setAction(Intent.ACTION_SENDTO)
+            .setData(Uri.parse("mailto:${context.getString(R.string.support_email)}?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}"))
+        try {
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            L.e(e)
         }
     }
 
-    @JvmStatic
-    fun makeSnackbar(activity: Activity, text: CharSequence, duration: Int): Snackbar {
-        val view = findBestView(activity)
+    fun setButtonTooltip(vararg views: View) {
+        views.forEach { TooltipCompat.setTooltipText(it, it.contentDescription) }
+    }
+
+    fun setButtonOnClickToast(vararg views: View) {
+        views.forEach { it.setOnClickListener(TOOLBAR_ON_CLICK_LISTENER) }
+    }
+
+    fun makeSnackbar(view: View, text: CharSequence, duration: Int = LENGTH_DEFAULT, wikiSite: WikiSite = WikipediaApp.instance.wikiSite): Snackbar {
         val snackbar = Snackbar.make(view, StringUtil.fromHtml(text.toString()), duration)
-        val textView = snackbar.view.findViewById<TextView>(R.id.snackbar_text)
-        textView.movementMethod = LinkMovementMethod.getInstance()
-        val actionView = snackbar.view.findViewById<TextView>(R.id.snackbar_action)
-        actionView.setTextColor(ResourceUtil.getThemedColor(view.context, R.attr.color_group_52))
+        val textView = snackbar.view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
+        textView.setLinkTextColor(ResourceUtil.getThemedColor(view.context, R.attr.progressive_color))
+        textView.movementMethod = LinkMovementMethodExt.getExternalLinkMovementMethod(wikiSite)
         return snackbar
+    }
+
+    fun makeSnackbar(activity: Activity, text: CharSequence, duration: Int = LENGTH_DEFAULT, wikiSite: WikiSite = WikipediaApp.instance.wikiSite): Snackbar {
+        return makeSnackbar(findBestView(activity), text, duration, wikiSite)
     }
 
     fun showToastOverView(view: View, text: CharSequence?, duration: Int): Toast {
         val toast = Toast.makeText(view.context, text, duration)
-        val v = LayoutInflater.from(view.context).inflate(R.layout.abc_tooltip, null)
-        val message = v.findViewById<TextView>(R.id.message)
-        message.text = text
+        val v = LayoutInflater.from(view.context).inflate(androidx.appcompat.R.layout.abc_tooltip, null)
+        val message = v.findViewById<TextView>(androidx.appcompat.R.id.message)
+        message.text = StringUtil.removeHTMLTags(text.toString())
         message.maxLines = Int.MAX_VALUE
         toast.view = v
         val location = IntArray(2)
@@ -176,89 +155,106 @@ object FeedbackUtil {
         return toast
     }
 
-    @JvmStatic
-    fun showTooltip(activity: Activity, anchor: View, text: CharSequence, aboveOrBelow: Boolean, autoDismiss: Boolean): Balloon {
-        return showTooltip(activity, getTooltip(anchor.context, text, aboveOrBelow, autoDismiss), anchor, aboveOrBelow, autoDismiss)
+    fun showTooltip(activity: Activity, anchor: View, text: CharSequence, aboveOrBelow: Boolean,
+                    autoDismiss: Boolean, arrowAnchorPadding: Int = 0, topOrBottomMargin: Int = 0, showDismissButton: Boolean = autoDismiss): Balloon {
+        return showTooltip(activity, getTooltip(anchor.context, text, autoDismiss, arrowAnchorPadding, topOrBottomMargin, aboveOrBelow, showDismissButton), anchor, aboveOrBelow, autoDismiss)
     }
 
-    @JvmStatic
-    fun showTooltip(activity: Activity, anchor: View, @LayoutRes layoutRes: Int, layoutHeight: Int,
-                    arrowAnchorPadding: Int, topOrBottomMargin: Int, aboveOrBelow: Boolean): Balloon {
-        return showTooltip(activity, getTooltip(anchor.context, layoutRes, layoutHeight, arrowAnchorPadding, topOrBottomMargin, aboveOrBelow, false), anchor, aboveOrBelow, false)
+    fun showTooltip(activity: Activity, anchor: View, @LayoutRes layoutRes: Int,
+                    arrowAnchorPadding: Int, topOrBottomMargin: Int, aboveOrBelow: Boolean, autoDismiss: Boolean): Balloon {
+        return showTooltip(activity, getTooltip(anchor.context, layoutRes, arrowAnchorPadding, topOrBottomMargin, aboveOrBelow, autoDismiss), anchor, aboveOrBelow, autoDismiss)
     }
 
     private fun showTooltip(activity: Activity, balloon: Balloon, anchor: View, aboveOrBelow: Boolean, autoDismiss: Boolean): Balloon {
         if (aboveOrBelow) {
-            balloon.showAlignTop(anchor, 0, roundedDpToPx(8f))
+            balloon.showAlignTop(anchor, 0, DimenUtil.roundedDpToPx(8f))
         } else {
-            balloon.showAlignBottom(anchor, 0, -roundedDpToPx(8f))
+            balloon.showAlignBottom(anchor, 0, -DimenUtil.roundedDpToPx(8f))
         }
         if (!autoDismiss) {
             (activity as BaseActivity).setCurrentTooltip(balloon)
         }
+        BreadCrumbLogEvent.logTooltipShown(activity, anchor)
         return balloon
     }
 
-    fun getTooltip(context: Context, text: CharSequence, aboveOrBelow: Boolean,
-                   autoDismiss: Boolean): Balloon {
-        return createBalloon(context) {
+    fun getTooltip(context: Context, text: CharSequence, autoDismiss: Boolean, arrowAnchorPadding: Int = 0,
+                   topOrBottomMargin: Int = 0, aboveOrBelow: Boolean = false, showDismissButton: Boolean = false,
+                   @StringRes dismissButtonText: Int = R.string.onboarding_got_it, countNum: Int = 0, countTotal: Int = 0): Balloon {
+        val binding = ViewPlainTextTooltipBinding.inflate(LayoutInflater.from(context))
+        binding.textView.text = text
+        binding.buttonView.isVisible = showDismissButton
+
+        // Explicitly measure the width of the button text and set the button width, with some padding.
+        // The Balloon library seems to present our custom layout in a way that causes the automatic
+        // sizing of the button to be incorrect.
+        val dismissText = context.getString(dismissButtonText)
+        val bounds = Rect()
+        binding.buttonView.paint.getTextBounds(dismissText, 0, dismissText.length, bounds)
+        binding.buttonView.layoutParams = binding.buttonView.layoutParams.apply {
+            width = bounds.width() + DimenUtil.roundedDpToPx(40f)
+        }
+
+        if (countTotal > 0) {
+            binding.countView.isVisible = true
+            binding.countView.text = context.getString(R.string.x_of_y, countNum, countTotal)
+        }
+
+        val balloon = createBalloon(context) {
             setArrowDrawableResource(R.drawable.ic_tooltip_arrow_up)
-            setArrowConstraints(ArrowConstraints.ALIGN_ANCHOR)
-            setArrowOrientation(if (aboveOrBelow) ArrowOrientation.BOTTOM else ArrowOrientation.TOP)
-            setArrowSize(24)
+            setArrowPositionRules(ArrowPositionRules.ALIGN_ANCHOR)
+            setArrowOrientationRules(ArrowOrientationRules.ALIGN_ANCHOR)
+            setArrowSize(16)
             setMarginLeft(8)
             setMarginRight(8)
-            setBackgroundColorResource(ResourceUtil.getThemedAttributeId(context, R.attr.colorAccent))
+            setMarginTop(if (aboveOrBelow) 0 else topOrBottomMargin)
+            setMarginBottom(if (aboveOrBelow) topOrBottomMargin else 0)
+            setBackgroundColorResource(ResourceUtil.getThemedAttributeId(context, R.attr.progressive_color))
             setDismissWhenTouchOutside(autoDismiss)
-            setText(text)
-            setTextSize(14f)
-            setTextTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
-            setTextColor(Color.WHITE)
-            setPadding(16)
+            setLayout(binding.root)
+            setWidth(BalloonSizeSpec.WRAP)
+            setHeight(BalloonSizeSpec.WRAP)
+            setArrowAlignAnchorPadding(arrowAnchorPadding)
         }
+
+        binding.buttonView.setOnClickListener {
+            balloon.dismiss()
+        }
+
+        return balloon
     }
 
-    private fun getTooltip(context: Context, @LayoutRes layoutRes: Int, layoutHeight: Int,
-                           arrowAnchorPadding: Int, topOrBottomMargin: Int, aboveOrBelow: Boolean,
-                           autoDismiss: Boolean): Balloon {
+    private fun getTooltip(context: Context, @LayoutRes layoutRes: Int, arrowAnchorPadding: Int,
+                           topOrBottomMargin: Int, aboveOrBelow: Boolean, autoDismiss: Boolean): Balloon {
         return createBalloon(context) {
             setArrowDrawableResource(R.drawable.ic_tooltip_arrow_up)
-            setArrowConstraints(ArrowConstraints.ALIGN_ANCHOR)
-            setArrowOrientation(if (aboveOrBelow) ArrowOrientation.BOTTOM else ArrowOrientation.TOP)
+            setArrowPositionRules(ArrowPositionRules.ALIGN_ANCHOR)
+            setArrowOrientationRules(ArrowOrientationRules.ALIGN_ANCHOR)
             setArrowSize(24)
             setMarginLeft(8)
             setMarginRight(8)
             setMarginTop(if (aboveOrBelow) 0 else topOrBottomMargin)
             setMarginBottom(if (aboveOrBelow) topOrBottomMargin else 0)
-            setBackgroundColorResource(ResourceUtil.getThemedAttributeId(context, R.attr.colorAccent))
+            setBackgroundColorResource(ResourceUtil.getThemedAttributeId(context, R.attr.progressive_color))
             setDismissWhenTouchOutside(autoDismiss)
             setLayout(layoutRes)
-            setHeight(layoutHeight)
-            setWidthRatio(if (isLandscape(context)) 0.4f else 0.8f)
+            setWidth(BalloonSizeSpec.WRAP)
+            setHeight(BalloonSizeSpec.WRAP)
             setArrowAlignAnchorPadding(arrowAnchorPadding)
         }
     }
 
     private fun findBestView(activity: Activity): View {
-        return when (activity) {
-            is MainActivity -> {
-                activity.findViewById(R.id.fragment_main_coordinator)
-            }
-            is PageActivity -> {
-                activity.findViewById(R.id.fragment_page_coordinator)
-            }
-            is RandomActivity -> {
-                activity.findViewById(R.id.random_coordinator_layout)
-            }
-            is ReadingListActivity -> {
-                activity.findViewById(R.id.fragment_reading_list_coordinator)
-            }
-            is SuggestionsActivity -> {
-                activity.findViewById(R.id.suggestedEditsCardsCoordinator)
-            }
-            else -> {
-                activity.findViewById(android.R.id.content)
-            }
+        val viewId = when (activity) {
+            is MainActivity -> R.id.fragment_main_coordinator
+            is PageActivity -> R.id.fragment_page_coordinator
+            is RandomActivity -> R.id.random_coordinator_layout
+            is ReadingListActivity -> R.id.fragment_reading_list_coordinator
+            is SuggestionsActivity -> R.id.suggestedEditsCardsCoordinator
+            is EditHistoryListActivity -> R.id.edit_history_coordinator
+            is TalkTopicsActivity -> R.id.talkTopicsSnackbar
+            else -> android.R.id.content
         }
+        return ActivityCompat.requireViewById(activity, viewId)
     }
 }

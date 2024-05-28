@@ -28,6 +28,10 @@ class DescriptionEditReviewView constructor(context: Context, attrs: AttributeSe
         visibility = GONE
     }
 
+    fun setLoginCallback(callback: DescriptionEditLicenseView.Callback) {
+        binding.licenseView.callback = callback
+    }
+
     fun setSummary(summaryForEdit: PageSummaryForEdit, description: String, captionReview: Boolean) {
         L10nUtil.setConditionalLayoutDirection(this, summaryForEdit.lang)
         if (captionReview) {
@@ -35,7 +39,8 @@ class DescriptionEditReviewView constructor(context: Context, attrs: AttributeSe
             binding.licenseView.buildLicenseNotice(ARG_NOTICE_IMAGE_CAPTION)
         } else {
             setDescriptionReviewView(summaryForEdit, description)
-            binding.licenseView.buildLicenseNotice(if (summaryForEdit.description.isNullOrEmpty()) ARG_NOTICE_ARTICLE_DESCRIPTION else ARG_NOTICE_DEFAULT)
+            binding.licenseView.buildLicenseNotice(if (summaryForEdit.description.isNullOrEmpty()) ARG_NOTICE_ARTICLE_DESCRIPTION else ARG_NOTICE_DEFAULT,
+                    summaryForEdit.lang)
         }
     }
 

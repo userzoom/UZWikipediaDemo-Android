@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="org.wikipedia"
     android:installLocation="auto"
     tools:node="strict">
     <!--
@@ -13,7 +12,8 @@
     -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="replace" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <uses-permission
@@ -32,10 +32,21 @@
     <!-- For being able to receive notifications upon boot -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <uses-feature android:name="android.hardware.wifi" tools:node="replace" android:required="false"  />
+    <uses-feature android:name="android.hardware.wifi" android:required="false"  />
 
     <!-- For keeping the device awake while performing background tasks, such as syncing offline articles. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:required="false" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:required="false" />
+
+
+    <!-- UserzoomSDK -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus"  android:required="false"/>
 
     <!--
         Don't let Google Play filter out devices that just have fake touch
@@ -43,23 +54,20 @@
     -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
-    <!-- Userzoom Permission declarations -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.camera.front" android:required="false"/>
-    <uses-feature android:name="android.hardware.camera.autofocus"  android:required="false"/>
-    <!-- A camera with (optional) RAW capability is required to use this application -->
-    <uses-feature android:name="android.hardware.camera.any" />
-    <uses-feature
-        android:name="android.hardware.camera.raw"
-        android:required="false" />
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"
         android:fullBackupContent="@xml/full_backup_rules"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:icon="@mipmap/launcher"
         android:label="@string/app_name"
@@ -76,43 +84,55 @@
         -->
         <meta-data android:name="@string/preference_key_app_channel" android:value="@string/channel" />
 
+        <!-- Opt out of metrics collection for the System WebView. -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+
+        <!-- Necessary for Google Pay API -->
+        <meta-data android:name="com.google.android.gms.wallet.api.enabled" android:value="true" />
+
         <activity
             android:name=".main.MainActivity"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/AppTheme.Splash">
+            android:theme="@style/AppTheme.Splash"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="wikipedia" />
             </intent-filter>
         </activity>
         <activity
             android:name=".page.PageActivity"
             android:windowSoftInputMode="stateAlwaysHidden|adjustPan"
             android:configChanges="orientation|screenSize"
-            android:theme="@style/AppTheme.Page"
             android:launchMode="singleTask"
-            android:parentActivityName=".main.MainActivity">
+            android:parentActivityName=".main.MainActivity"
+            android:exported="true">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value=".main.MainActivity" />
-            <intent-filter>
+            <intent-filter
+                tools:targetApi="m"
+                android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <!-- the following lines are merged
                      https://developer.android.com/training/app-links/deep-linking.html
                      so http and https apply to all prefixes-->
-                <data android:host="*.wikipedia.org" android:pathPrefix="/wiki/" android:scheme="http" />
-                <data android:host="*.wikipedia.org" android:pathPattern="/zh.*" android:scheme="https" />
-                <data android:host="*.wikipedia.org" android:pathPattern="/sr.*" android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="*.wikipedia.org" android:pathPrefix="/wiki/" />
+                <data android:host="*.wikipedia.org" android:pathPattern="/zh.*" />
+                <data android:host="*.wikipedia.org" android:pathPattern="/sr.*" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".crash.CrashReportActivity"
-            android:label="@string/crash_report_activity_title"
-            android:noHistory="true"
-            android:excludeFromRecents="true" />
         <activity
             android:name=".settings.SettingsActivity"
             android:label="@string/settings_activity_title"
@@ -132,8 +152,7 @@
             android:label="@string/about_activity_title"
             android:theme="@style/AppTheme.ActionBar" />
         <activity android:name=".settings.languages.WikipediaLanguagesActivity"
-            android:label="@string/wikipedia_languages_title"
-            android:theme="@style/AppTheme.ActionBar"/>
+            android:label="@string/wikipedia_languages_title"/>
         <activity
             android:name=".language.LangLinksActivity"
             android:label="@string/langlinks_activity_title"
@@ -147,11 +166,9 @@
         <activity
             android:name=".suggestededits.SuggestionsActivity"
             android:launchMode="singleTask"
-            android:windowSoftInputMode="adjustPan"
-            android:theme="@style/AppTheme.ActionBar" />
+            android:windowSoftInputMode="adjustPan" />
         <activity
             android:name=".edit.EditSectionActivity"
-            android:theme="@style/AppTheme.ActionBar"
             android:windowSoftInputMode="adjustResize|stateVisible"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize" />
         <activity
@@ -179,7 +196,8 @@
         <activity
             android:name=".settings.LicenseActivity"
             android:theme="@style/AppTheme.ActionBar"
-            tools:ignore="GoogleAppIndexingUrlError">
+            tools:ignore="GoogleAppIndexingUrlError"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -188,7 +206,8 @@
         </activity>
 
         <activity
-            android:name=".feed.news.NewsActivity" />
+            android:name=".feed.news.NewsActivity"
+            android:label="@string/view_card_news_title"/>
 
         <activity
             android:name=".descriptions.DescriptionEditActivity"
@@ -197,13 +216,15 @@
 
         <activity
             android:name=".search.SearchActivity"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter android:label="@string/intent_share_search_label">
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/AppTheme.Splash"
+            android:exported="true">
+            <intent-filter android:label="@string/search_hint">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
-            <intent-filter android:label="@string/intent_share_search_label">
+            <intent-filter android:label="@string/search_hint">
                 <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
@@ -225,15 +246,14 @@
             android:name=".onboarding.InitialOnboardingActivity"/>
 
         <activity
-            android:name=".feed.mostread.MostReadArticlesActivity"
+            android:name=".feed.topread.TopReadArticlesActivity"
             android:theme="@style/AppTheme.ActionBar"/>
 
         <activity android:name=".feed.onthisday.OnThisDayActivity"
             android:configChanges="orientation|screenSize"/>
 
         <activity android:name=".feed.configure.ConfigureActivity"
-            android:label="@string/feed_configure_activity_title"
-            android:theme="@style/AppTheme.ActionBar"/>
+            android:label="@string/feed_configure_activity_title"/>
 
         <activity android:name=".random.RandomActivity"
             android:label="@string/view_random_card_title"
@@ -246,16 +266,29 @@
         <activity
             android:name=".notifications.NotificationActivity"
             android:label="@string/notifications_activity_title"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize"
-            android:theme="@style/AppTheme.ActionBar" />
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize" />
 
         <activity
             android:name=".page.tabs.TabActivity"
-            android:theme="@style/AppTheme" />
+            android:label="@string/tabs_activity_title" />
+
+        <activity
+            android:name=".categories.CategoryActivity" />
 
         <activity android:name=".suggestededits.SuggestedEditsImageTagsOnboardingActivity" />
 
-        <activity android:name=".watchlist.WatchlistActivity"
+        <activity android:name=".suggestededits.SuggestedEditsImageRecsOnboardingActivity" />
+
+        <activity android:name=".suggestededits.SuggestedEditsRecentEditsOnboardingActivity" />
+
+        <activity
+            android:name=".watchlist.WatchlistActivity"
+            android:label="@string/watchlist_title"
+            android:theme="@style/AppTheme.ActionBar"/>
+
+        <activity
+            android:name=".watchlist.WatchlistFilterActivity"
+            android:label="@string/watchlist_filter_title"
             android:theme="@style/AppTheme.ActionBar"/>
 
         <activity
@@ -263,14 +296,12 @@
             android:theme="@style/AppTheme.ActionBar" />
 
         <activity
-            android:name=".userprofile.ContributionsActivity"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize"
-            android:label=""
-            android:theme="@style/AppTheme.ActionBar" />
+            android:name=".suggestededits.SuggestedEditsRecentEditsActivity"/>
 
         <activity
-            android:name=".userprofile.ContributionDetailsActivity"
-            android:theme="@style/AppTheme.Page" />
+            android:name=".suggestededits.SuggestedEditsRecentEditsFilterActivity"
+            android:label="@string/patroller_tasks_filters_title"
+            android:theme="@style/AppTheme.ActionBar"/>
 
         <activity
             android:name=".commons.FilePageActivity"
@@ -279,31 +310,73 @@
 
         <activity
             android:name=".talk.TalkTopicsActivity"
-            android:label=""
-            android:theme="@style/AppTheme.ActionBar" />
+            android:label="" />
 
         <activity
             android:name=".talk.TalkTopicActivity" />
 
         <activity
-            android:name=".diff.ArticleEditDetailsActivity"
-            android:label=""
-            android:theme="@style/AppTheme.ActionBar"  />
+            android:name=".talk.TalkReplyActivity"
+            android:configChanges="orientation|screenSize"/>
+
+        <activity
+            android:name=".talk.ArchivedTalkPagesActivity" />
+
+        <activity
+            android:name=".diff.ArticleEditDetailsActivity" />
+
+        <activity
+            android:name=".activity.SingleWebViewActivity"
+            android:configChanges="orientation|screenSize"
+            android:theme="@style/AppTheme" />
+
+        <activity
+            android:name=".page.customize.CustomizeToolbarActivity"
+            android:label="@string/customize_toolbar_title"
+            android:theme="@style/AppTheme.ActionBar"/>
+
+        <activity
+            android:name=".notifications.NotificationFilterActivity"
+            android:label="@string/notifications_filter_label"
+            android:theme="@style/AppTheme.ActionBar"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize" />
+
+        <activity
+            android:name=".page.edithistory.EditHistoryListActivity" />
+
+        <activity
+            android:name=".usercontrib.UserContribListActivity" />
+
+        <activity
+            android:name=".usercontrib.UserContribFilterActivity"
+            android:label="@string/user_contrib_filter_activity_title"
+            android:theme="@style/AppTheme.ActionBar" />
+            
+        <activity
+            android:name=".edit.insertmedia.InsertMediaActivity"
+            android:label="@string/insert_media_title"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize" />
+
+        <activity
+            android:name=".edit.templates.TemplatesSearchActivity"
+            android:label="@string/templates_search_hint"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize" />
+
+        <activity
+            android:name=".places.PlacesActivity" />
+
+        <activity
+            android:name=".places.PlacesFilterActivity"/>
+
+        <activity
+            android:name=".talk.template.TalkTemplatesActivity"
+            android:theme="@style/AppTheme" />
+
+        <activity
+            android:name=".donate.GooglePayActivity"/>
 
         <provider
-            android:authorities="${applicationId}"
-            android:name=".database.AppContentProvider"
-            android:exported="false" />
-
-        <provider
-            android:authorities="@string/reading_lists_authority"
-            android:name=".database.ReadingListsContentProvider"
-            android:exported="false"
-            android:syncable="true"
-            android:label="@string/user_option_sync_label" />
-
-        <provider
-            android:name="androidx.core.content.FileProvider"
+            android:name=".WikipediaFileProvider"
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
@@ -315,7 +388,8 @@
         <receiver
             android:icon="@mipmap/launcher"
             android:label="@string/widget_name_search"
-            android:name="org.wikipedia.widgets.WidgetProviderSearch" >
+            android:name="org.wikipedia.widgets.WidgetProviderSearch"
+            android:exported="true">
             <intent-filter >
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -328,7 +402,8 @@
         <receiver
             android:icon="@mipmap/launcher"
             android:label="@string/widget_name_featured_page"
-            android:name="org.wikipedia.widgets.WidgetProviderFeaturedPage" >
+            android:name="org.wikipedia.widgets.WidgetProviderFeaturedPage"
+            android:exported="true">
             <intent-filter >
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -338,7 +413,8 @@
                 android:resource="@xml/widget_featured_page" />
         </receiver>
 
-        <receiver android:name=".notifications.NotificationPollBroadcastReceiver">
+        <receiver android:name=".notifications.NotificationPollBroadcastReceiver"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name=".notifications.NotificationPollBroadcastReceiver.ACTION_POLL" />
@@ -346,18 +422,8 @@
         </receiver>
 
         <service
-            android:name=".readinglist.sync.ReadingListSyncService"
-            android:exported="false">
-
-            <intent-filter>
-                <action android:name="android.content.SyncAdapter" />
-            </intent-filter>
-
-            <meta-data
-                android:name="android.content.SyncAdapter"
-                android:resource="@xml/reading_list_sync_adapter" />
-
-        </service>
+            android:name=".readinglist.sync.ReadingListSyncAdapter"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <service
             android:name=".auth.AuthenticatorService"
@@ -388,12 +454,13 @@
             </intent-filter>
         </service>
 
-        <!-- Userzoom Activity -->
-        <activity
-            android:name="com.userzoom.sdk.presentation.UserzoomActivity"
+        <!-- UserzoomSDK -->
+        <activity android:name="com.userzoom.sdk.presentation.UserzoomActivity"
             android:configChanges="orientation|keyboard|keyboardHidden|screenSize"
-            android:theme="@style/Theme.AppCompat.Translucent">
-            <intent-filter tools:ignore="AppLinkUrlError">
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.Translucent" >
+            <intent-filter>
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />

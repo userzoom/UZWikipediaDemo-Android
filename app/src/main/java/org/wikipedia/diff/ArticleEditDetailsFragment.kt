@@ -1,539 +1,736 @@
 package org.wikipedia.diff
 
-import android.app.AlertDialog
-import android.content.res.ColorStateList
-import android.graphics.Typeface
+import android.graphics.Rect
+import android.net.Uri
 import android.os.Bundle
-import android.text.SpannableStringBuilder
-import android.text.TextUtils
-import android.text.method.ScrollingMovementMethod
-import android.text.style.BackgroundColorSpan
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
-import android.view.*
-import android.view.View.*
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
-import androidx.annotation.DrawableRes
-import androidx.appcompat.widget.AppCompatImageView
-import androidx.core.content.ContextCompat
+import android.widget.ImageView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.PopupMenu
+import androidx.core.os.bundleOf
+import androidx.core.view.MenuProvider
+import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
-import com.google.android.material.button.MaterialButton
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.disposables.CompositeDisposable
-import io.reactivex.rxjava3.schedulers.Schedulers
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
+import org.wikipedia.Constants
 import org.wikipedia.Constants.InvokeSource
 import org.wikipedia.R
-import org.wikipedia.analytics.WatchlistFunnel
+import org.wikipedia.activity.FragmentUtil
+import org.wikipedia.analytics.eventplatform.EditAttemptStepEvent
+import org.wikipedia.analytics.eventplatform.EditHistoryInteractionEvent
+import org.wikipedia.analytics.eventplatform.PatrollerExperienceEvent
 import org.wikipedia.auth.AccountUtil
+import org.wikipedia.commons.FilePageActivity
 import org.wikipedia.databinding.FragmentArticleEditDetailsBinding
-import org.wikipedia.dataclient.ServiceFactory
-import org.wikipedia.dataclient.WikiSite
 import org.wikipedia.dataclient.mwapi.MwQueryPage.Revision
-import org.wikipedia.dataclient.mwapi.MwQueryResponse
-import org.wikipedia.dataclient.restbase.DiffResponse.*
-import org.wikipedia.dataclient.watch.Watch
-import org.wikipedia.dataclient.watch.WatchPostResponse
+import org.wikipedia.dataclient.okhttp.HttpStatusException
+import org.wikipedia.extensions.parcelableExtra
 import org.wikipedia.history.HistoryEntry
-import org.wikipedia.json.GsonUtil
-import org.wikipedia.language.AppLanguageLookUpTable
 import org.wikipedia.page.ExclusiveBottomSheetPresenter
 import org.wikipedia.page.Namespace
-import org.wikipedia.page.PageActivity
 import org.wikipedia.page.PageTitle
+import org.wikipedia.page.edithistory.EditHistoryListActivity
 import org.wikipedia.page.linkpreview.LinkPreviewDialog
-import org.wikipedia.readinglist.AddToReadingListDialog
+import org.wikipedia.settings.Prefs
+import org.wikipedia.staticdata.UserAliasData
 import org.wikipedia.staticdata.UserTalkAliasData
+import org.wikipedia.suggestededits.SuggestedEditsCardsFragment
+import org.wikipedia.talk.TalkReplyActivity
 import org.wikipedia.talk.TalkTopicsActivity
-import org.wikipedia.util.*
-import org.wikipedia.util.ClipboardUtil.setPlainText
+import org.wikipedia.talk.UserTalkPopupHelper
+import org.wikipedia.talk.template.TalkTemplatesActivity
+import org.wikipedia.util.ClipboardUtil
+import org.wikipedia.util.DateUtil
+import org.wikipedia.util.FeedbackUtil
+import org.wikipedia.util.L10nUtil
+import org.wikipedia.util.Resource
+import org.wikipedia.util.ResourceUtil
+import org.wikipedia.util.ShareUtil
+import org.wikipedia.util.StringUtil
+import org.wikipedia.util.UriUtil
 import org.wikipedia.util.log.L
+import org.wikipedia.views.SurveyDialog
 import org.wikipedia.watchlist.WatchlistExpiry
 import org.wikipedia.watchlist.WatchlistExpiryDialog
-import java.nio.charset.StandardCharsets
 
-class ArticleEditDetailsFragment : Fragment(), WatchlistExpiryDialog.Callback, LinkPreviewDialog.Callback {
+class ArticleEditDetailsFragment : Fragment(), WatchlistExpiryDialog.Callback, MenuProvider {
+    interface Callback {
+        fun onUndoSuccess()
+        fun onRollbackSuccess()
+    }
+
     private var _binding: FragmentArticleEditDetailsBinding? = null
     private val binding get() = _binding!!
-    private lateinit var articlePageTitle: PageTitle
-    private lateinit var languageCode: String
-    private var revisionId: Long = 0
-    private var diffSize: Int = 0
-    private var username: String? = null
-    private var newerRevisionId: Long = 0
-    private var olderRevisionId: Long = 0
-    private var currentRevision: Revision? = null
+    private val viewModel: ArticleEditDetailsViewModel by viewModels { ArticleEditDetailsViewModel.Factory(requireArguments()) }
+    private var editHistoryInteractionEvent: EditHistoryInteractionEvent? = null
 
-    private var watchlistExpiryChanged = false
-    private var isWatched = false
-    private var hasWatchlistExpiry = false
-    private val watchlistFunnel = WatchlistFunnel()
+    private val actionBarOffsetChangedListener =
+        AppBarLayout.OnOffsetChangedListener { _, verticalOffset ->
+            val bounds = Rect()
+            binding.collapsingToolbarLayout.offsetDescendantRectToMyCoords(binding.articleTitleDivider, bounds)
+            binding.overlayRevisionDetailsView.isVisible = -verticalOffset > bounds.top
+        }
 
-    private val disposables = CompositeDisposable()
-    private val bottomSheetPresenter = ExclusiveBottomSheetPresenter()
+    private val requestTalk = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == TalkReplyActivity.RESULT_EDIT_SUCCESS || result.resultCode == TalkReplyActivity.RESULT_SAVE_TEMPLATE) {
+            val pageTitle = result.data?.parcelableExtra<PageTitle>(Constants.ARG_TITLE) ?: viewModel.pageTitle
+            val message = if (result.resultCode == TalkReplyActivity.RESULT_EDIT_SUCCESS) {
+                PatrollerExperienceEvent.logAction("publish_message_toast", "pt_warning_messages")
+                R.string.talk_warn_submitted
+            } else {
+                PatrollerExperienceEvent.logAction("publish_message_saved_toast", "pt_warning_messages")
+                R.string.talk_warn_submitted_and_saved
+            }
+            FeedbackUtil.makeSnackbar(requireActivity(), getString(message))
+                .setAction(R.string.patroller_tasks_patrol_edit_snackbar_view) {
+                    if (isAdded) {
+                        PatrollerExperienceEvent.logAction("publish_message_view_click", "pt_warning_messages")
+                        startActivity(TalkTopicsActivity.newIntent(requireContext(), pageTitle, InvokeSource.DIFF_ACTIVITY))
+                    }
+                }
+                .setAnchorView(binding.navTabContainer)
+                .show()
+        }
+    }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        retainInstance = true
-        revisionId = requireArguments().getLong(EXTRA_EDIT_REVISION_ID, 0)
-        languageCode = requireArguments().getString(EXTRA_EDIT_LANGUAGE_CODE, AppLanguageLookUpTable.FALLBACK_LANGUAGE_CODE)
-        articlePageTitle = PageTitle(requireArguments().getString(EXTRA_ARTICLE_TITLE, ""),
-                WikiSite.forLanguageCode(languageCode))
+    private val sequentialTooltipRunnable = Runnable {
+        if (!isAdded) {
+            return@Runnable
+        }
+        sendPatrollerExperienceEvent("impression", "pt_tooltip")
+        val balloon = FeedbackUtil.getTooltip(requireContext(), getString(R.string.patroller_diff_tooltip_one), autoDismiss = true, showDismissButton = true, dismissButtonText = R.string.image_recommendation_tooltip_next, countNum = 1, countTotal = 2)
+        balloon.showAlignBottom(binding.oresDamagingButton)
+        balloon.relayShowAlignBottom(FeedbackUtil.getTooltip(requireContext(), getString(R.string.patroller_diff_tooltip_two), autoDismiss = true, showDismissButton = true, countNum = 2, countTotal = 2), binding.oresGoodFaithButton)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         super.onCreateView(inflater, container, savedInstanceState)
         _binding = FragmentArticleEditDetailsBinding.inflate(inflater, container, false)
+        binding.diffRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        FeedbackUtil.setButtonTooltip(binding.newerIdButton, binding.olderIdButton)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setUpInitialUI()
         setUpListeners()
-        getWatchedStatus()
-        fetchEditDetails()
-        L10nUtil.setConditionalLayoutDirection(requireView(), languageCode)
+        setLoadingState()
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
+        if (savedInstanceState == null) {
+            EditAttemptStepEvent.logInit(viewModel.pageTitle, EditAttemptStepEvent.INTERFACE_OTHER)
+        }
+
+        if (!viewModel.fromRecentEdits) {
+            (requireActivity() as AppCompatActivity).supportActionBar?.title = getString(R.string.revision_diff_compare)
+            binding.articleTitleView.text = StringUtil.fromHtml(viewModel.pageTitle.displayText)
+        }
+
+        viewModel.watchedStatus.observe(viewLifecycleOwner) {
+            if (it is Resource.Success) {
+                if (editHistoryInteractionEvent == null) {
+                    editHistoryInteractionEvent = EditHistoryInteractionEvent(viewModel.pageTitle.wikiSite.dbName(), viewModel.pageId)
+                    editHistoryInteractionEvent?.logRevision()
+                }
+                updateWatchButton(it.data.hasWatchlistExpiry())
+            } else if (it is Resource.Error) {
+                setErrorState(it.throwable)
+            }
+            requireActivity().invalidateOptionsMenu()
+        }
+
+        viewModel.revisionDetails.observe(viewLifecycleOwner) {
+            if (it is Resource.Success) {
+                updateDiffCharCountView(viewModel.diffSize)
+                updateAfterRevisionFetchSuccess()
+            } else if (it is Resource.Error) {
+                setErrorState(it.throwable)
+            }
+        }
+
+        viewModel.singleRevisionText.observe(viewLifecycleOwner) {
+            if (it is Resource.Success) {
+                binding.diffRecyclerView.adapter = DiffUtil.DiffLinesAdapter(DiffUtil.buildDiffLinesList(requireContext(), it.data))
+                updateAfterDiffFetchSuccess()
+                binding.progressBar.isVisible = false
+                binding.navTabContainer.isVisible = true
+            } else if (it is Resource.Error) {
+                setErrorState(it.throwable)
+            }
+        }
+
+        viewModel.thankStatus.observe(viewLifecycleOwner) {
+            if (it is Resource.Success) {
+                showThankSnackbar()
+                editHistoryInteractionEvent?.logThankSuccess()
+            } else if (it is Resource.Error) {
+                setErrorState(it.throwable)
+                editHistoryInteractionEvent?.logThankFail()
+            }
+        }
+
+        viewModel.watchResponse.observe(viewLifecycleOwner) {
+            if (it is Resource.Success) {
+                val firstWatch = it.data.getFirst()
+                if (firstWatch != null) {
+                    showWatchlistSnackbar()
+                }
+            } else if (it is Resource.Error) {
+                setErrorState(it.throwable)
+            }
+            requireActivity().invalidateOptionsMenu()
+        }
+
+        viewModel.undoEditResponse.observe(viewLifecycleOwner) {
+            binding.progressBar.isVisible = false
+            if (it is Resource.Success) {
+                EditAttemptStepEvent.logSaveSuccess(viewModel.pageTitle, EditAttemptStepEvent.INTERFACE_OTHER)
+                setLoadingState()
+                viewModel.getRevisionDetails(it.data.edit!!.newRevId)
+                sendPatrollerExperienceEvent("undo_success", "pt_edit",
+                    PatrollerExperienceEvent.getActionDataString(it.data.edit.newRevId))
+                showUndoSnackbar()
+                editHistoryInteractionEvent?.logUndoSuccess()
+                callback()?.onUndoSuccess()
+            } else if (it is Resource.Error) {
+                EditAttemptStepEvent.logSaveFailure(viewModel.pageTitle, EditAttemptStepEvent.INTERFACE_OTHER)
+                it.throwable.printStackTrace()
+                FeedbackUtil.showError(requireActivity(), it.throwable)
+                editHistoryInteractionEvent?.logUndoFail()
+            }
+        }
+
+        viewModel.rollbackRights.observe(viewLifecycleOwner) {
+            binding.progressBar.isVisible = false
+            if (it is Resource.Success) {
+                updateActionButtons()
+            } else if (it is Resource.Error) {
+                it.throwable.printStackTrace()
+                FeedbackUtil.showError(requireActivity(), it.throwable)
+            }
+        }
+
+        viewModel.rollbackResponse.observe(viewLifecycleOwner) {
+            binding.progressBar.isVisible = false
+            if (it is Resource.Success) {
+                EditAttemptStepEvent.logSaveSuccess(viewModel.pageTitle, EditAttemptStepEvent.INTERFACE_OTHER)
+                setLoadingState()
+                viewModel.getRevisionDetails(it.data.rollback?.revision ?: 0)
+                sendPatrollerExperienceEvent("rollback_success", "pt_edit",
+                    PatrollerExperienceEvent.getActionDataString(it.data.rollback?.revision ?: 0))
+                showRollbackSnackbar()
+                callback()?.onRollbackSuccess()
+            } else if (it is Resource.Error) {
+                EditAttemptStepEvent.logSaveFailure(viewModel.pageTitle, EditAttemptStepEvent.INTERFACE_OTHER)
+                it.throwable.printStackTrace()
+                FeedbackUtil.showError(requireActivity(), it.throwable)
+            }
+        }
+
+        viewModel.diffText.observe(viewLifecycleOwner) {
+            if (it is Resource.Success) {
+                binding.diffRecyclerView.adapter = DiffUtil.DiffLinesAdapter(DiffUtil.buildDiffLinesList(requireContext(), it.data.diff))
+                updateAfterDiffFetchSuccess()
+                updateActionButtons()
+                binding.progressBar.isVisible = false
+                binding.navTabContainer.isVisible = true
+            } else if (it is Resource.Error) {
+                if (it.throwable is HttpStatusException && it.throwable.code == 403) {
+                    binding.progressBar.isVisible = false
+                    binding.diffRecyclerView.isVisible = false
+                    binding.undoButton.isVisible = false
+                    binding.thankButton.isVisible = false
+                    binding.diffUnavailableContainer.isVisible = true
+                } else {
+                    setErrorState(it.throwable)
+                }
+            }
+        }
+
+        L10nUtil.setConditionalLayoutDirection(requireView(), viewModel.pageTitle.wikiSite.languageCode)
+
+        binding.appBarLayout.addOnOffsetChangedListener(actionBarOffsetChangedListener)
+    }
+
+    override fun onDestroyView() {
+        binding.appBarLayout.removeOnOffsetChangedListener(actionBarOffsetChangedListener)
+        binding.root.removeCallbacks(sequentialTooltipRunnable)
+        _binding = null
+        super.onDestroyView()
     }
 
     private fun setUpListeners() {
         binding.articleTitleView.setOnClickListener {
-            if (articlePageTitle.namespace() == Namespace.USER_TALK || articlePageTitle.namespace() == Namespace.TALK) {
-                startActivity(TalkTopicsActivity.newIntent(requireContext(), articlePageTitle.pageTitleForTalkPage(), InvokeSource.DIFF_ACTIVITY))
+            if (viewModel.pageTitle.namespace() == Namespace.USER_TALK || viewModel.pageTitle.namespace() == Namespace.TALK) {
+                startActivity(TalkTopicsActivity.newIntent(requireContext(), viewModel.pageTitle, InvokeSource.DIFF_ACTIVITY))
+            } else if (viewModel.pageTitle.namespace() == Namespace.FILE) {
+                startActivity(FilePageActivity.newIntent(requireContext(), viewModel.pageTitle))
             } else {
-                bottomSheetPresenter.show(childFragmentManager, LinkPreviewDialog.newInstance(
-                        HistoryEntry(articlePageTitle, HistoryEntry.SOURCE_EDIT_DIFF_DETAILS), null))
+                ExclusiveBottomSheetPresenter.show(childFragmentManager, LinkPreviewDialog.newInstance(
+                        HistoryEntry(viewModel.pageTitle, HistoryEntry.SOURCE_EDIT_DIFF_DETAILS)))
             }
         }
         binding.newerIdButton.setOnClickListener {
-            revisionId = newerRevisionId
-            disposables.clear()
-            fetchEditDetails()
+            sendPatrollerExperienceEvent("edit_right_chevron_click", "pt_edit")
+            setLoadingState()
+            viewModel.goForward()
+            editHistoryInteractionEvent?.logNewerEditChevronClick()
         }
         binding.olderIdButton.setOnClickListener {
-            revisionId = olderRevisionId
-            disposables.clear()
-            fetchEditDetails()
+            sendPatrollerExperienceEvent("edit_left_chevron_click", "pt_edit")
+            setLoadingState()
+            viewModel.goBackward()
+            editHistoryInteractionEvent?.logOlderEditChevronClick()
         }
+
+        binding.usernameFromButton.setOnClickListener {
+            showUserPopupMenu(viewModel.revisionFrom, true, binding.usernameFromButton)
+        }
+
+        binding.usernameToButton.setOnClickListener {
+            showUserPopupMenu(viewModel.revisionTo, false, binding.usernameToButton)
+        }
+
+        binding.thankButton.setOnClickListener {
+            sendPatrollerExperienceEvent("thank_init", "pt_toolbar")
+            showThankDialog()
+            editHistoryInteractionEvent?.logThankTry()
+        }
+
+        binding.undoButton.setOnClickListener {
+            val canUndo = viewModel.revisionFrom != null && AccountUtil.isLoggedIn
+            val canRollback = AccountUtil.isLoggedIn && viewModel.hasRollbackRights && !viewModel.canGoForward
+            EditAttemptStepEvent.logSaveIntent(viewModel.pageTitle, EditAttemptStepEvent.INTERFACE_OTHER)
+            if (canUndo && canRollback) {
+                PopupMenu(requireContext(), binding.undoLabel, Gravity.END).apply {
+                    menuInflater.inflate(R.menu.menu_context_undo, menu)
+                    setForceShowIcon(true)
+                    setOnMenuItemClickListener { menuItem ->
+                        when (menuItem.itemId) {
+                            R.id.menu_undo -> {
+                                sendPatrollerExperienceEvent("undo_menu_init", "pt_toolbar")
+                                showUndoDialog()
+                                editHistoryInteractionEvent?.logUndoTry()
+                                true
+                            }
+                            R.id.menu_rollback -> {
+                                sendPatrollerExperienceEvent("rollback_menu_init", "pt_toolbar")
+                                showRollbackDialog()
+                                true
+                            }
+                            else -> false
+                        }
+                    }
+                    show()
+                }
+            } else if (canUndo) {
+                sendPatrollerExperienceEvent("undo_init", "pt_toolbar")
+                showUndoDialog()
+                editHistoryInteractionEvent?.logUndoTry()
+            }
+        }
+
         binding.watchButton.setOnClickListener {
-            if (isWatched) {
-                watchlistFunnel.logRemoveArticle()
-            } else {
-                watchlistFunnel.logAddArticle()
-            }
-            binding.watchButton.isCheckable = false
-            watchOrUnwatchTitle(WatchlistExpiry.NEVER, isWatched)
+            sendPatrollerExperienceEvent(if (viewModel.isWatched) "unwatch_init" else "watch_init", "pt_toolbar")
+            viewModel.watchOrUnwatch(viewModel.isWatched)
+            if (viewModel.isWatched) editHistoryInteractionEvent?.logUnwatchClick() else editHistoryInteractionEvent?.logWatchClick()
         }
-        binding.usernameButton.setOnClickListener {
-            if (AccountUtil.isLoggedIn && username != null) {
-                startActivity(TalkTopicsActivity.newIntent(requireActivity(),
-                        PageTitle(UserTalkAliasData.valueFor(languageCode),
-                                username!!, WikiSite.forLanguageCode(languageCode)), InvokeSource.DIFF_ACTIVITY))
+        updateWatchButton(false)
+
+        binding.warnButton.setOnClickListener {
+            sendPatrollerExperienceEvent("warn_init", "pt_toolbar")
+            viewModel.revisionTo?.let { revision ->
+                val pageTitle = PageTitle(UserTalkAliasData.valueFor(viewModel.pageTitle.wikiSite.languageCode), revision.user, viewModel.pageTitle.wikiSite)
+                requestTalk.launch(TalkTemplatesActivity.newIntent(requireContext(), pageTitle, fromRevisionId = viewModel.revisionFromId, toRevisionId = viewModel.revisionToId))
             }
         }
-        binding.thankButton.setOnClickListener { showThankDialog() }
-        binding.errorView.backClickListener = OnClickListener { requireActivity().finish() }
+
+        binding.errorView.backClickListener = View.OnClickListener { requireActivity().finish() }
+    }
+
+    override fun onCreateMenu(menu: Menu, inflater: MenuInflater) {
+        inflater.inflate(R.menu.menu_edit_details, menu)
+    }
+
+    override fun onPrepareMenu(menu: Menu) {
+        super.onPrepareMenu(menu)
+        menu.findItem(R.id.menu_view_edit_history).isVisible = viewModel.fromRecentEdits
+        menu.findItem(R.id.menu_report_feature).isVisible = viewModel.fromRecentEdits
+        menu.findItem(R.id.menu_learn_more).isVisible = viewModel.fromRecentEdits
+        menu.findItem(R.id.menu_saved_messages).isVisible = viewModel.fromRecentEdits
+    }
+
+    override fun onMenuItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.menu_share_edit -> {
+                sendPatrollerExperienceEvent("top_menu_share_click", "pt_edit")
+                ShareUtil.shareText(requireContext(), StringUtil.fromHtml(viewModel.pageTitle.displayText).toString(), getSharableDiffUrl())
+                editHistoryInteractionEvent?.logShareClick()
+                true
+            }
+            R.id.menu_copy_link_to_clipboard -> {
+                sendPatrollerExperienceEvent("top_menu_copy_click", "pt_edit")
+                copyLink(getSharableDiffUrl())
+                true
+            }
+            R.id.menu_view_edit_history -> {
+                sendPatrollerExperienceEvent("top_menu_history_click", "pt_edit")
+                startActivity(EditHistoryListActivity.newIntent(requireContext(), viewModel.pageTitle))
+                true
+            }
+            R.id.menu_learn_more -> {
+                sendPatrollerExperienceEvent("top_menu_learn_click", "pt_edit")
+                FeedbackUtil.showAndroidAppEditingFAQ(requireContext())
+                true
+            }
+            R.id.menu_report_feature -> {
+                sendPatrollerExperienceEvent("top_menu_feedback_click", "pt_edit")
+                showFeedbackOptionsDialog(true)
+                true
+            }
+            R.id.menu_saved_messages -> {
+                sendPatrollerExperienceEvent("diff_saved_init", "pt_warning_messages")
+                val pageTitle = PageTitle(UserTalkAliasData.valueFor(viewModel.pageTitle.wikiSite.languageCode), viewModel.pageTitle.text, viewModel.pageTitle.wikiSite)
+                requireActivity().startActivity(TalkTemplatesActivity.newIntent(requireContext(), pageTitle, true))
+                true
+            }
+            else -> false
+        }
+    }
+
+    private fun showUserPopupMenu(revision: Revision?, showThankButton: Boolean, anchorView: View) {
+        revision?.let {
+            UserTalkPopupHelper.show(requireActivity() as AppCompatActivity,
+                PageTitle(UserAliasData.valueFor(viewModel.pageTitle.wikiSite.languageCode),
+                    it.user, viewModel.pageTitle.wikiSite), it.isAnon, anchorView,
+                InvokeSource.DIFF_ACTIVITY, HistoryEntry.SOURCE_EDIT_DIFF_DETAILS,
+                revisionId = if (showThankButton) it.revId else null, pageId = viewModel.pageId, showUserInfo = true)
+        }
+    }
+
+    private fun maybeShowOneTimeSequentialRecentEditsTooltips() {
+        if (Prefs.showOneTimeSequentialRecentEditsDiffTooltip && viewModel.fromRecentEdits &&
+            binding.oresDamagingButton.isVisible && binding.oresGoodFaithButton.isVisible &&
+            parentFragment == FragmentUtil.getAncestor(this, SuggestedEditsCardsFragment::class.java)?.topBaseChild()) {
+            Prefs.showOneTimeSequentialRecentEditsDiffTooltip = false
+            binding.root.removeCallbacks(sequentialTooltipRunnable)
+            binding.root.postDelayed(sequentialTooltipRunnable, 500)
+        }
     }
 
     private fun setErrorState(t: Throwable) {
         L.e(t)
         binding.errorView.setError(t)
-        binding.errorView.visibility = VISIBLE
-        binding.revisionDetailsView.visibility = GONE
-        binding.progressBar.visibility = INVISIBLE
-    }
-
-    private fun setUpInitialUI() {
-        binding.diffText.movementMethod = ScrollingMovementMethod()
-        binding.articleTitleView.text = articlePageTitle.displayText
-        updateDiffCharCountView(diffSize)
+        binding.errorView.isVisible = true
+        binding.revisionDetailsView.isVisible = false
+        binding.progressBar.isVisible = false
     }
 
     private fun updateDiffCharCountView(diffSize: Int) {
-        binding.diffCharacterCountView.text = String.format(if (diffSize != 0) "%+d" else "%d", diffSize)
+        binding.diffCharacterCountView.text = StringUtil.getDiffBytesText(requireContext(), diffSize)
         if (diffSize >= 0) {
-            binding.diffCharacterCountView.setTextColor(if (diffSize > 0) ContextCompat.getColor(requireContext(),
-                    R.color.green50) else ResourceUtil.getThemedColor(requireContext(), R.attr.material_theme_secondary_color))
+            val diffColor = if (diffSize > 0) R.attr.success_color else R.attr.secondary_color
+            binding.diffCharacterCountView.setTextColor(ResourceUtil.getThemedColor(requireContext(), diffColor))
         } else {
-            binding.diffCharacterCountView.setTextColor(ContextCompat.getColor(requireContext(), R.color.red50))
+            binding.diffCharacterCountView.setTextColor(ResourceUtil.getThemedColor(requireContext(), R.attr.destructive_color))
         }
     }
 
-    private fun getWatchedStatus() {
-        disposables.add(ServiceFactory.get(WikiSite.forLanguageCode(languageCode)).getWatchedInfo(articlePageTitle.prefixedText)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe({
-                    isWatched = it.query()!!.firstPage()!!.isWatched
-                    hasWatchlistExpiry = it.query()!!.firstPage()!!.hasWatchlistExpiry()
-                    updateWatchlistButtonUI()
-                }) { setErrorState(it!!) })
+    private fun setLoadingState() {
+        binding.progressBar.isVisible = true
+        binding.revisionDetailsView.isVisible = false
+        binding.navTabContainer.isVisible = false
+        binding.diffRecyclerView.isVisible = false
+        binding.diffUnavailableContainer.isVisible = false
+        binding.thankButton.isVisible = false
+        binding.undoButton.isVisible = false
+        binding.olderIdButton.isVisible = false
+        binding.newerIdButton.isVisible = false
+        binding.warnButton.isVisible = viewModel.fromRecentEdits
     }
 
-    private fun fetchEditDetails() {
-        hideOrShowViews(true)
-        disposables.add(ServiceFactory.get(WikiSite.forLanguageCode(languageCode)).getRevisionDetails(articlePageTitle.prefixedText, revisionId)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe({
-                    val firstPage = it.query()!!.firstPage()!!
-                    currentRevision = firstPage.revisions()[0]
-                    revisionId = currentRevision!!.revId
-                    username = currentRevision!!.user
-                    newerRevisionId = if (firstPage.revisions().size < 2) {
-                        -1
-                    } else {
-                        firstPage.revisions()[1].revId
-                    }
-                    olderRevisionId = currentRevision!!.parentRevId
-                    updateUI()
-                    if (olderRevisionId > 0L) {
-                        fetchDiffText()
-                    } else {
-                        binding.progressBar.visibility = INVISIBLE
-                    }
-                }) { setErrorState(it!!) })
-    }
+    private fun updateAfterRevisionFetchSuccess() {
+        binding.articleTitleView.text = StringUtil.fromHtml(viewModel.pageTitle.displayText)
 
-    private fun hideOrShowViews(isLoading: Boolean) {
-        if (isLoading) {
-            binding.progressBar.visibility = VISIBLE
-            binding.usernameButton.visibility = INVISIBLE
-            binding.thankButton.visibility = INVISIBLE
-            binding.editComment.visibility = INVISIBLE
-            binding.diffText.visibility = INVISIBLE
-            binding.diffCharacterCountView.visibility = INVISIBLE
+        if (viewModel.revisionFrom != null) {
+            binding.usernameFromButton.text = viewModel.revisionFrom!!.user
+            binding.revisionFromTimestamp.text = DateUtil.getTimeAndDateString(requireContext(), viewModel.revisionFrom!!.timeStamp)
+            binding.revisionFromEditComment.text = StringUtil.fromHtml(viewModel.revisionFrom!!.parsedcomment.trim())
+            binding.revisionFromTimestamp.setTextColor(ResourceUtil.getThemedColor(requireContext(), R.attr.progressive_color))
+            binding.overlayRevisionFromTimestamp.setTextColor(ResourceUtil.getThemedColor(requireContext(), R.attr.progressive_color))
+            binding.usernameFromButton.isVisible = true
+            binding.revisionFromEditComment.isVisible = true
         } else {
-            binding.usernameButton.visibility = VISIBLE
-            binding.thankButton.visibility = VISIBLE
-            binding.editComment.visibility = VISIBLE
-            binding.diffText.visibility = VISIBLE
+            binding.usernameFromButton.isVisible = false
+            binding.revisionFromEditComment.isVisible = false
+            binding.revisionFromTimestamp.setTextColor(ResourceUtil.getThemedColor(requireContext(), R.attr.placeholder_color))
+            binding.overlayRevisionFromTimestamp.setTextColor(ResourceUtil.getThemedColor(requireContext(), R.attr.placeholder_color))
+            binding.revisionFromTimestamp.text = getString(R.string.revision_initial_none)
         }
-    }
+        binding.overlayRevisionFromTimestamp.text = binding.revisionFromTimestamp.text
 
-    private fun updateUI() {
-        binding.diffText.scrollTo(0, 0)
-        binding.diffText.text = ""
-        binding.usernameButton.text = currentRevision!!.user
-        binding.editTimestamp.text = DateUtil.getDateAndTimeWithPipe(DateUtil.iso8601DateParse(currentRevision!!.timeStamp()))
-        binding.editComment.text = currentRevision!!.comment
-        binding.newerIdButton.isClickable = newerRevisionId != -1L
-        binding.olderIdButton.isClickable = olderRevisionId != 0L
-        setEnableDisableTint(binding.newerIdButton, newerRevisionId == -1L)
-        setEnableDisableTint(binding.olderIdButton, olderRevisionId == 0L)
-        setButtonTextAndIconColor(binding.thankButton, ResourceUtil.getThemedColor(requireContext(), R.attr.colorAccent))
-        binding.thankButton.isClickable = true
-        requireActivity().invalidateOptionsMenu()
-        maybeHideThankButton()
-        hideOrShowViews(false)
-    }
+        binding.oresDamagingButton.isVisible = false
+        binding.oresGoodFaithButton.isVisible = false
 
-    private fun maybeHideThankButton() {
-        binding.thankButton.visibility = if (AccountUtil.userName.equals(currentRevision?.user)) GONE else VISIBLE
-    }
+        viewModel.revisionTo?.let {
+            binding.usernameToButton.text = it.user
+            binding.revisionToTimestamp.text = DateUtil.getTimeAndDateString(requireContext(), it.timeStamp)
+            binding.overlayRevisionToTimestamp.text = binding.revisionToTimestamp.text
+            binding.revisionToEditComment.text = StringUtil.fromHtml(it.parsedcomment.trim())
 
-    private fun setEnableDisableTint(view: AppCompatImageView, isDisabled: Boolean) {
-        ImageViewCompat.setImageTintList(view, ColorStateList.valueOf(ContextCompat.getColor(requireContext(),
-                ResourceUtil.getThemedAttributeId(requireContext(), if (isDisabled)
-                    R.attr.material_theme_de_emphasised_color else R.attr.primary_text_color))))
-    }
+            if (it.ores != null && viewModel.fromRecentEdits) {
+                binding.oresDamagingButton.isVisible = true
+                binding.oresDamagingButton.text = getString(R.string.edit_damage, ((it.ores?.damagingProb ?: 0f) * 100f).toInt().toString().plus("%"))
+                binding.oresDamagingButton.setOnClickListener(openQualityAndIntentFiltersPage)
+                binding.oresGoodFaithButton.isVisible = true
+                binding.oresGoodFaithButton.text = getString(R.string.edit_intent, ((it.ores?.goodfaithProb ?: 0f) * 100f).toInt().toString().plus("%"))
+                binding.oresGoodFaithButton.setOnClickListener(openQualityAndIntentFiltersPage)
 
-    private fun setButtonTextAndIconColor(view: MaterialButton, themedColor: Int) {
-        view.setTextColor(themedColor)
-        view.iconTint = ColorStateList.valueOf(themedColor)
-    }
-
-    private fun watchOrUnwatchTitle(expiry: WatchlistExpiry, unwatch: Boolean) {
-        disposables.add(ServiceFactory.get(WikiSite.forLanguageCode(languageCode)).watchToken
-                .subscribeOn(Schedulers.io())
-                .flatMap { response: MwQueryResponse ->
-                    val watchToken = response.query()!!.watchToken()
-                    if (TextUtils.isEmpty(watchToken)) {
-                        throw RuntimeException("Received empty watch token: " + GsonUtil.getDefaultGson().toJson(response))
-                    }
-                    ServiceFactory.get(WikiSite.forLanguageCode(languageCode)).postWatch(if (unwatch) 1 else null, null, articlePageTitle.prefixedText,
-                            expiry.expiry, watchToken!!)
-                }
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe({ watchPostResponse: WatchPostResponse ->
-                    val firstWatch = watchPostResponse.getFirst()
-                    if (firstWatch != null) {
-                        // Reset to make the "Change" button visible.
-                        if (watchlistExpiryChanged && unwatch) {
-                            watchlistExpiryChanged = false
-                        }
-
-                        if (unwatch) {
-                            watchlistFunnel.logRemoveSuccess()
-                        } else {
-                            watchlistFunnel.logAddSuccess()
-                        }
-
-                        showWatchlistSnackbar(expiry, firstWatch)
-
-                        updateWatchlistButtonUI()
-                    }
-                }) {
-                    setErrorState(it!!)
-                    binding.watchButton.isCheckable = true
-                })
-    }
-
-    private fun updateWatchlistButtonUI() {
-        setButtonTextAndIconColor(binding.watchButton, ResourceUtil.getThemedColor(requireContext(),
-                if (isWatched) R.attr.color_group_68 else R.attr.colorAccent))
-        binding.watchButton.text = getString(if (isWatched) R.string.watchlist_details_watching_label else R.string.watchlist_details_watch_label)
-        binding.watchButton.setIconResource(getWatchlistIcon(isWatched, hasWatchlistExpiry))
-    }
-
-    @DrawableRes
-    private fun getWatchlistIcon(isWatched: Boolean, hasWatchlistExpiry: Boolean): Int {
-        return if (isWatched && !hasWatchlistExpiry) {
-            R.drawable.ic_star_24
-        } else if (!isWatched) {
-            R.drawable.ic_baseline_star_outline_24
-        } else {
-            R.drawable.ic_baseline_star_half_24
-        }
-    }
-
-    private fun showWatchlistSnackbar(expiry: WatchlistExpiry, watch: Watch) {
-        isWatched = watch.watched
-        hasWatchlistExpiry = expiry != WatchlistExpiry.NEVER
-        if (watch.unwatched) {
-            FeedbackUtil.showMessage(this, getString(R.string.watchlist_page_removed_from_watchlist_snackbar, articlePageTitle.displayText))
-        } else if (watch.watched) {
-            val snackbar = FeedbackUtil.makeSnackbar(requireActivity(),
-                    getString(R.string.watchlist_page_add_to_watchlist_snackbar,
-                            articlePageTitle.displayText,
-                            getString(expiry.stringId)),
-                    FeedbackUtil.LENGTH_DEFAULT)
-            if (!watchlistExpiryChanged) {
-                snackbar.setAction(R.string.watchlist_page_add_to_watchlist_snackbar_action) {
-                    watchlistExpiryChanged = true
-                    bottomSheetPresenter.show(childFragmentManager, WatchlistExpiryDialog.newInstance(expiry))
-                }
+                maybeShowOneTimeSequentialRecentEditsTooltips()
             }
-            snackbar.show()
         }
-        binding.watchButton.isCheckable = true
+
+        binding.olderIdButton.isVisible = true
+        binding.newerIdButton.isVisible = true
+        setEnableDisableTint(binding.newerIdButton, !viewModel.canGoForward)
+        setEnableDisableTint(binding.olderIdButton, viewModel.revisionFromId == 0L)
+        binding.newerIdButton.isEnabled = viewModel.canGoForward
+        binding.olderIdButton.isEnabled = viewModel.revisionFromId != 0L
+
+        binding.thankIcon.setImageResource(R.drawable.ic_heart_outline_24)
+
+        binding.revisionDetailsView.isVisible = true
+        binding.errorView.isVisible = false
+    }
+
+    private val openQualityAndIntentFiltersPage = View.OnClickListener { view ->
+        if (view.id == R.id.oresDamagingButton) {
+            sendPatrollerExperienceEvent("quality_click", "pt_edit")
+        } else {
+            sendPatrollerExperienceEvent("intent_click", "pt_edit")
+        }
+        UriUtil.visitInExternalBrowser(requireContext(), Uri.parse(getString(R.string.quality_and_intent_filters_url)))
+    }
+
+    private fun updateAfterDiffFetchSuccess() {
+        binding.diffRecyclerView.isVisible = true
+    }
+
+    private fun setEnableDisableTint(view: ImageView, isDisabled: Boolean) {
+        ImageViewCompat.setImageTintList(view, AppCompatResources.getColorStateList(requireContext(),
+            ResourceUtil.getThemedAttributeId(requireContext(), if (isDisabled)
+                R.attr.inactive_color else R.attr.secondary_color)))
+    }
+
+    private fun updateWatchButton(hasWatchlistExpiry: Boolean) {
+        binding.watchButton.isVisible = AccountUtil.isLoggedIn
+        binding.watchLabel.text = getString(if (viewModel.isWatched) R.string.menu_page_unwatch else R.string.menu_page_watch)
+        binding.watchIcon.setImageResource(
+            if (viewModel.isWatched && !hasWatchlistExpiry) {
+                R.drawable.ic_star_24
+            } else if (!viewModel.isWatched) {
+                R.drawable.ic_baseline_star_outline_24
+            } else {
+                R.drawable.ic_baseline_star_half_24
+            }
+        )
+    }
+
+    private fun showWatchlistSnackbar() {
+        updateWatchButton(false)
+        if (!viewModel.isWatched) {
+            sendPatrollerExperienceEvent("unwatch_success_toast", "pt_watchlist")
+            FeedbackUtil.makeSnackbar(requireActivity(), getString(R.string.watchlist_page_removed_from_watchlist_snackbar, viewModel.pageTitle.displayText))
+                .addCallback(object : Snackbar.Callback() {
+                    override fun onDismissed(transientBottomBar: Snackbar, @DismissEvent event: Int) {
+                        if (!isAdded) {
+                            return
+                        }
+                        showFeedbackOptionsDialog()
+                    }
+                })
+                .setAnchorView(binding.navTabContainer)
+                .show()
+        } else if (viewModel.isWatched) {
+            sendPatrollerExperienceEvent("watch_success_toast", "pt_watchlist")
+            FeedbackUtil.makeSnackbar(requireActivity(),
+                    getString(R.string.watchlist_page_add_to_watchlist_snackbar,
+                            viewModel.pageTitle.displayText,
+                            getString(WatchlistExpiry.NEVER.stringId)))
+                .setAction(R.string.watchlist_page_add_to_watchlist_snackbar_action) {
+                    ExclusiveBottomSheetPresenter.show(childFragmentManager, WatchlistExpiryDialog.newInstance(viewModel.pageTitle, WatchlistExpiry.NEVER))
+                }
+                        .addCallback(object : Snackbar.Callback() {
+                    override fun onDismissed(transientBottomBar: Snackbar, @DismissEvent event: Int) {
+                        if (!isAdded) {
+                            return
+                        }
+                        showFeedbackOptionsDialog()
+                    }
+                })
+                .setAnchorView(binding.navTabContainer)
+                .show()
+        }
+    }
+
+    private fun showThankSnackbar() {
+        binding.thankIcon.setImageResource(R.drawable.ic_heart_24)
+        binding.thankButton.isEnabled = false
+        FeedbackUtil.makeSnackbar(requireActivity(), getString(R.string.thank_success_message, viewModel.revisionTo?.user))
+            .addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(transientBottomBar: Snackbar, @DismissEvent event: Int) {
+                    if (!isAdded) {
+                        return
+                    }
+                    showFeedbackOptionsDialog()
+                }
+            })
+            .setAnchorView(binding.navTabContainer)
+            .show()
+        sendPatrollerExperienceEvent("thank_success", "pt_thank")
     }
 
     private fun showThankDialog() {
         val parent = FrameLayout(requireContext())
-        val dialog: AlertDialog = AlertDialog.Builder(activity)
+        val dialog = MaterialAlertDialogBuilder(requireActivity())
                 .setView(parent)
                 .setPositiveButton(R.string.thank_dialog_positive_button_text) { _, _ ->
-                    sendThanks()
+                    sendPatrollerExperienceEvent("thank_confirm", "pt_thank")
+                    viewModel.sendThanks(viewModel.pageTitle.wikiSite, viewModel.revisionToId)
                 }
-                .setNegativeButton(R.string.thank_dialog_negative_button_text, null)
+                .setNegativeButton(R.string.thank_dialog_negative_button_text) { _, _ ->
+                    sendPatrollerExperienceEvent("thank_cancel", "pt_thank")
+                    editHistoryInteractionEvent?.logThankCancel()
+                }
                 .create()
         dialog.layoutInflater.inflate(R.layout.view_thank_dialog, parent)
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-                    .setTextColor(ResourceUtil.getThemedColor(requireContext(), R.attr.secondary_text_color))
+        dialog.show()
+    }
+
+    private fun showUndoDialog() {
+        val dialog = UndoEditDialog(editHistoryInteractionEvent, requireActivity(),
+            if (viewModel.fromRecentEdits) InvokeSource.SUGGESTED_EDITS_RECENT_EDITS else null) { text ->
+                viewModel.revisionTo?.let {
+                    binding.progressBar.isVisible = true
+                    EditAttemptStepEvent.logSaveAttempt(viewModel.pageTitle, EditAttemptStepEvent.INTERFACE_OTHER)
+                    viewModel.undoEdit(viewModel.pageTitle, it.user, text.toString(), viewModel.revisionToId, 0)
+                }
         }
         dialog.show()
     }
 
-    private fun sendThanks() {
-        disposables.add(ServiceFactory.get(WikiSite.forLanguageCode(languageCode)).csrfToken
-                .subscribeOn(Schedulers.io())
-                .flatMap {
-                    ServiceFactory.get(WikiSite.forLanguageCode(languageCode)).postThanksToRevision(revisionId, it.query()!!.csrfToken()!!)
-                }
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe({
-                    FeedbackUtil.showMessage(requireActivity(), getString(R.string.thank_success_message, username))
-                    setButtonTextAndIconColor(binding.thankButton, ResourceUtil.getThemedColor(requireContext(),
-                            R.attr.material_theme_de_emphasised_color))
-                    binding.thankButton.isClickable = false
-                }) { setErrorState(it!!) })
-    }
-
-    private fun fetchDiffText() {
-        disposables.add(ServiceFactory.getCoreRest(WikiSite.forLanguageCode(languageCode)).getDiff(olderRevisionId, revisionId)
-                .map {
-                    createSpannable(it.diffs)
-                }
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe({
-                    binding.diffText.text = it
-                    updateDiffCharCountView(diffSize)
-                    binding.diffCharacterCountView.visibility = VISIBLE
-                    binding.progressBar.visibility = INVISIBLE
-                }) {
-                    setErrorState(it!!)
-                })
-    }
-
-    private fun createSpannable(diffs: List<DiffItem>): CharSequence {
-        val spannableString = SpannableStringBuilder()
-        diffSize = 0
-        for (diff in diffs) {
-            val prefixLength = spannableString.length
-            spannableString.append(if (diff.text.isNotEmpty()) diff.text else "\n")
-            when (diff.type) {
-                DIFF_TYPE_LINE_ADDED -> {
-                    diffSize += diff.text.length + 1
-                    updateDiffTextDecor(spannableString, true, prefixLength, prefixLength + diff.text.length)
-                }
-                DIFF_TYPE_LINE_REMOVED -> {
-                    diffSize -= diff.text.length + 1
-                    updateDiffTextDecor(spannableString, false, prefixLength, prefixLength + diff.text.length)
-                }
-                DIFF_TYPE_PARAGRAPH_MOVED_FROM -> {
-                    diffSize -= diff.text.length + 1
-                    updateDiffTextDecor(spannableString, false, prefixLength, prefixLength + diff.text.length)
-                }
-                DIFF_TYPE_PARAGRAPH_MOVED_TO -> {
-                    diffSize += diff.text.length + 1
-                    updateDiffTextDecor(spannableString, true, prefixLength, prefixLength + diff.text.length)
-                }
-            }
-            if (diff.highlightRanges.isNotEmpty()) {
-                for (highlightRange in diff.highlightRanges) {
-                    val indices = utf8Indices(diff.text)
-                    val highlightRangeStart = indices[highlightRange.start]
-                    val highlightRangeEnd = if (highlightRange.start + highlightRange.length < indices.size) indices[highlightRange.start + highlightRange.length] else indices[indices.size - 1]
-
-                    if (highlightRange.type == HIGHLIGHT_TYPE_ADD) {
-                        diffSize += highlightRange.length
-                        updateDiffTextDecor(spannableString, true, prefixLength + highlightRangeStart, prefixLength + highlightRangeEnd)
-                    } else {
-                        diffSize -= highlightRange.length
-                        updateDiffTextDecor(spannableString, false, prefixLength + highlightRangeStart, prefixLength + highlightRangeEnd)
+    private fun showUndoSnackbar() {
+        FeedbackUtil.makeSnackbar(requireActivity(), getString(R.string.patroller_tasks_patrol_edit_undo_success))
+            .addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(transientBottomBar: Snackbar, @DismissEvent event: Int) {
+                    if (!isAdded) {
+                        return
                     }
+                    showFeedbackOptionsDialog()
+                }
+            })
+            .setAnchorView(binding.navTabContainer)
+            .show()
+    }
+
+    private fun showRollbackDialog() {
+        MaterialAlertDialogBuilder(requireActivity())
+            .setMessage(R.string.revision_rollback_dialog_title)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                sendPatrollerExperienceEvent("rollback_confirm", "pt_edit")
+                binding.progressBar.isVisible = true
+                viewModel.revisionTo?.let {
+                    EditAttemptStepEvent.logSaveAttempt(viewModel.pageTitle, EditAttemptStepEvent.INTERFACE_OTHER)
+                    viewModel.postRollback(viewModel.pageTitle, it.user)
                 }
             }
-            spannableString.append("\n")
-        }
-        return spannableString
-    }
-
-    private fun updateDiffTextDecor(spannableText: SpannableStringBuilder, isAddition: Boolean, start: Int, end: Int) {
-        val boldStyle = StyleSpan(Typeface.BOLD)
-        val foregroundAddedColor = ForegroundColorSpan(ResourceUtil.getThemedColor(requireContext(), R.attr.color_group_64))
-        val foregroundRemovedColor = ForegroundColorSpan(ResourceUtil.getThemedColor(requireContext(), R.attr.color_group_66))
-        spannableText.setSpan(BackgroundColorSpan(ResourceUtil.getThemedColor(requireContext(),
-                if (isAddition) R.attr.color_group_65 else R.attr.color_group_67)), start, end, 0)
-        spannableText.setSpan(boldStyle, start, end, 0)
-        spannableText.setSpan(if (isAddition) foregroundAddedColor else foregroundRemovedColor, start, end, 0)
-    }
-
-    private fun utf8Indices(s: String): IntArray {
-        val indices = IntArray(s.toByteArray(StandardCharsets.UTF_8).size)
-        var ptr = 0
-        var count = 0
-        for (i in s.indices) {
-            val c = s.codePointAt(i)
-            when {
-                c <= 0x7F -> count = 1
-                c <= 0x7FF -> count = 2
-                c <= 0xFFFF -> count = 3
-                c <= 0x1FFFFF -> count = 4
+            .setNegativeButton(android.R.string.cancel) { _, _ ->
+                sendPatrollerExperienceEvent("rollback_cancel", "pt_edit")
             }
-            for (j in 0 until count) {
-                indices[ptr++] = i
-            }
+            .show()
+    }
+
+    private fun showRollbackSnackbar() {
+        FeedbackUtil.makeSnackbar(requireActivity(), getString(R.string.patroller_tasks_patrol_edit_rollback_success))
+            .addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(transientBottomBar: Snackbar, @DismissEvent event: Int) {
+                    if (!isAdded) {
+                        return
+                    }
+                    showFeedbackOptionsDialog()
+                }
+            })
+            .setAnchorView(binding.navTabContainer)
+            .show()
+    }
+
+    private fun showFeedbackOptionsDialog(skipPreference: Boolean = false) {
+        if (!viewModel.fromRecentEdits || (!skipPreference && !Prefs.showOneTimeRecentEditsFeedbackForm)) {
+            return
         }
-        return indices
-    }
-
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
-        super.onActivityCreated(savedInstanceState)
-        setHasOptionsMenu(true)
-    }
-
-    override fun onPrepareOptionsMenu(menu: Menu) {
-        super.onPrepareOptionsMenu(menu)
-        val userProfileMenuItem = menu.findItem(R.id.menu_user_profile_page)
-        currentRevision?.let {
-            if (it.isAnon) {
-                userProfileMenuItem.isVisible = false
-            } else {
-                userProfileMenuItem.title = getString(R.string.menu_option_user_profile, it.user)
-            }
-            menu.findItem(R.id.menu_user_contributions_page).title = getString(R.string.menu_option_user_contributions, it.user)
+        if (Prefs.showOneTimeRecentEditsFeedbackForm) {
+            sendPatrollerExperienceEvent("toolbar_first_feedback", "pt_feedback")
         }
+        SurveyDialog.showFeedbackOptionsDialog(requireActivity(), InvokeSource.SUGGESTED_EDITS_RECENT_EDITS)
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_edit_details, menu)
+    private fun updateActionButtons() {
+        binding.undoButton.isVisible = viewModel.revisionFrom != null && AccountUtil.isLoggedIn
+        binding.thankButton.isEnabled = true
+        binding.thankButton.isVisible = AccountUtil.isLoggedIn &&
+                !AccountUtil.userName.equals(viewModel.revisionTo?.user) &&
+                viewModel.revisionTo?.isAnon == false
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        super.onOptionsItemSelected(item)
-        return when (item.itemId) {
-            R.id.menu_share_edit -> {
-                ShareUtil.shareText(requireContext(), PageTitle(articlePageTitle.prefixedText,
-                        WikiSite.forLanguageCode(languageCode)), revisionId, olderRevisionId)
-                true
-            }
-            R.id.menu_user_profile_page -> {
-                FeedbackUtil.showUserProfilePage(requireContext(), username!!, languageCode)
-                true
-            }
-            R.id.menu_user_contributions_page -> {
-                FeedbackUtil.showUserContributionsPage(requireContext(), username!!, languageCode)
-                true
-            }
-            else -> super.onOptionsItemSelected(item)
-        }
+    private fun getSharableDiffUrl(): String {
+        return viewModel.pageTitle.getWebApiUrl("diff=${viewModel.revisionToId}&oldid=${viewModel.revisionFromId}&variant=${viewModel.pageTitle.wikiSite.languageCode}")
     }
 
-    companion object {
-        const val EXTRA_ARTICLE_TITLE = "articleTitle"
-        const val EXTRA_EDIT_REVISION_ID = "revisionId"
-        const val EXTRA_EDIT_LANGUAGE_CODE = "languageCode"
-
-        fun newInstance(articleTitle: String, revisionId: Long, languageCode: String): ArticleEditDetailsFragment {
-            val articleEditDetailsFragment = ArticleEditDetailsFragment()
-            val args = Bundle()
-            args.putString(EXTRA_ARTICLE_TITLE, articleTitle)
-            args.putLong(EXTRA_EDIT_REVISION_ID, revisionId)
-            args.putString(EXTRA_EDIT_LANGUAGE_CODE, languageCode)
-            articleEditDetailsFragment.arguments = args
-            return articleEditDetailsFragment
-        }
-    }
-
-    override fun onExpirySelect(expiry: WatchlistExpiry) {
-        watchlistFunnel.logAddExpiry()
-        watchOrUnwatchTitle(expiry, false)
-        bottomSheetPresenter.dismiss(childFragmentManager)
-    }
-
-    override fun onDestroyView() {
-        disposables.clear()
-        _binding = null
-        super.onDestroyView()
-    }
-
-    override fun onLinkPreviewLoadPage(title: PageTitle, entry: HistoryEntry, inNewTab: Boolean) {
-        if (inNewTab) {
-            startActivity(PageActivity.newIntentForNewTab(requireContext(), entry, entry.title))
-        } else {
-            startActivity(PageActivity.newIntentForCurrentTab(requireContext(), entry, entry.title))
-        }
-    }
-
-    override fun onLinkPreviewCopyLink(title: PageTitle) {
-        copyLink(title.uri)
-    }
-
-    override fun onLinkPreviewAddToList(title: PageTitle) {
-        bottomSheetPresenter.show(childFragmentManager,
-                AddToReadingListDialog.newInstance(title, InvokeSource.LINK_PREVIEW_MENU))
-    }
-
-    override fun onLinkPreviewShareLink(title: PageTitle) {
-        ShareUtil.shareText(requireContext(), title)
+    override fun onExpiryChanged(expiry: WatchlistExpiry) {
+        sendPatrollerExperienceEvent("expiry_" + expiry.expiry.replace(" ", "_"), "pt_watchlist")
+        updateWatchButton(expiry != WatchlistExpiry.NEVER)
+        showFeedbackOptionsDialog()
     }
 
     private fun copyLink(uri: String?) {
-        setPlainText(requireContext(), null, uri)
+        ClipboardUtil.setPlainText(requireContext(), text = uri)
         FeedbackUtil.showMessage(this, R.string.address_copied)
+    }
+
+    private fun sendPatrollerExperienceEvent(action: String, activeInterface: String, actionData: String = "") {
+        if (viewModel.fromRecentEdits) {
+            PatrollerExperienceEvent.logAction(action, activeInterface, actionData)
+        }
+    }
+
+    private fun callback(): Callback? {
+        return FragmentUtil.getCallback(this, Callback::class.java)
+    }
+
+    companion object {
+        fun newInstance(title: PageTitle, pageId: Int, revisionFrom: Long, revisionTo: Long, source: InvokeSource): ArticleEditDetailsFragment {
+            return ArticleEditDetailsFragment().apply {
+                arguments = bundleOf(ArticleEditDetailsActivity.EXTRA_ARTICLE_TITLE to title,
+                    ArticleEditDetailsActivity.EXTRA_PAGE_ID to pageId,
+                    ArticleEditDetailsActivity.EXTRA_EDIT_REVISION_FROM to revisionFrom,
+                    ArticleEditDetailsActivity.EXTRA_EDIT_REVISION_TO to revisionTo,
+                    Constants.INTENT_EXTRA_INVOKE_SOURCE to source)
+            }
+        }
     }
 }

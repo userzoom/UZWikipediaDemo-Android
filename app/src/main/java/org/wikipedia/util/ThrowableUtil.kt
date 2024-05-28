@@ -1,21 +1,28 @@
 package org.wikipedia.util
 
 import android.content.Context
+import androidx.annotation.WorkerThread
+import io.reactivex.rxjava3.core.Observable
 import org.json.JSONException
 import org.wikipedia.R
+import org.wikipedia.WikipediaApp
 import org.wikipedia.createaccount.CreateAccountException
+import org.wikipedia.dataclient.ServiceFactory
+import org.wikipedia.dataclient.WikiSite
 import org.wikipedia.dataclient.mwapi.MwException
+import org.wikipedia.dataclient.mwapi.MwServiceError
 import org.wikipedia.dataclient.okhttp.HttpStatusException
 import org.wikipedia.login.LoginClient.LoginFailedException
+import org.wikipedia.util.log.L
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.concurrent.TimeoutException
 import javax.net.ssl.SSLException
 
+@Suppress("SameParameterValue")
 object ThrowableUtil {
     // TODO: replace with Apache Commons Lang ExceptionUtils.
-    @JvmStatic
     fun getInnermostThrowable(e: Throwable): Throwable {
         var t = e
         while (t.cause != null) {
@@ -36,7 +43,6 @@ object ThrowableUtil {
         return false
     }
 
-    @JvmStatic
     fun getAppError(context: Context, e: Throwable): AppError {
         val inner = getInnermostThrowable(e)
         // look at what kind of exception it is...
@@ -45,7 +51,7 @@ object ThrowableUtil {
                     context.getString(R.string.format_error_server_message,
                             inner.localizedMessage))
         } else if (e is HttpStatusException) {
-            AppError(e.message!!, e.code().toString())
+            AppError(e.message!!, e.code.toString())
         } else if (inner is LoginFailedException || inner is CreateAccountException ||
                 inner is MwException) {
             AppError(inner.localizedMessage!!, "")
@@ -59,27 +65,60 @@ object ThrowableUtil {
         }
     }
 
-    @JvmStatic
     fun isOffline(caught: Throwable?): Boolean {
         return caught is UnknownHostException || caught is SocketException
     }
 
-    @JvmStatic
     fun isTimeout(caught: Throwable?): Boolean {
         return caught is SocketTimeoutException
     }
 
-    @JvmStatic
     fun is404(caught: Throwable): Boolean {
-        return caught is HttpStatusException && caught.code() == 404
+        return caught is HttpStatusException && caught.code == 404
     }
 
-    @JvmStatic
+    fun isEmptyException(caught: Throwable): Boolean {
+        return caught is EmptyException
+    }
+
     fun isNetworkError(e: Throwable): Boolean {
         return throwableContainsException(e, UnknownHostException::class.java) ||
                 throwableContainsException(e, TimeoutException::class.java) ||
                 throwableContainsException(e, SSLException::class.java)
     }
 
+    @WorkerThread
+    fun getBlockMessageHtml(blockInfo: MwServiceError.BlockInfo, wikiSite: WikiSite = WikipediaApp.instance.wikiSite): String {
+        var html = ""
+        Observable.zip(ServiceFactory.get(wikiSite).userInfo,
+            ServiceFactory.get(wikiSite).parsePage("MediaWiki:Blockedtext"),
+            ServiceFactory.get(wikiSite).parseText(blockInfo.blockReason)) { userInfoResponse, blockedParseResponse, reasonParseResponse ->
+            parseBlockedError(
+                blockedParseResponse.text, blockInfo,
+                reasonParseResponse.text, userInfoResponse.query?.userInfo!!.name
+            )
+        }.blockingSubscribe({ html = it }) { L.e(it) }
+        return html
+    }
+
+    private fun parseBlockedError(template: String, info: MwServiceError.BlockInfo, reason: String, userName: String): String {
+        return template.replace("$1", "<a href=\"${StringUtil.userPageTitleFromName(info.blockedBy, WikipediaApp.instance.wikiSite).mobileUri}\">${info.blockedBy}</a>")
+            .replace("$2", reason)
+            .replace("$3", "") // IP address of user (TODO: somehow get from API?)
+            .replace("$4", "") // unknown parameter (unused?)
+            .replace("$5", info.blockId.toString())
+            .replace("$6", parseBlockedDate(info.blockExpiry))
+            .replace("$7", "<a href=\"${StringUtil.userPageTitleFromName(userName, WikipediaApp.instance.wikiSite).mobileUri}\">$userName</a>")
+            .replace("$8", parseBlockedDate(info.blockTimeStamp))
+    }
+
+    private fun parseBlockedDate(dateStr: String): String {
+        try {
+            return DateUtil.iso8601DateParse(dateStr).toString()
+        } catch (_: Exception) {}
+        return dateStr
+    }
+
+    class EmptyException : Exception()
     class AppError(val error: String, val detail: String?)
 }

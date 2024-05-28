@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Authors:
+* NR Deblocked
 * Илья Драконов
 * ОйЛ
 -->
@@ -47,10 +48,11 @@
   <string name="create_account_passwords_mismatch_error">таинꙑ слова ѥдина вида нє имѫтъ</string>
   <string name="create_account_button">съꙁижди си мѣсто</string>
   <string name="create_account_account_created_toast">мѣсто сътворєно ѥстъ</string>
-  <string name="preferences_privacy_settings_heading">личьнꙑ вѣсти</string>
   <string name="settings_item_preferences">строи</string>
   <string name="settings_activity_title">строи</string>
   <string name="about_translators_heading" fuzzy="true">тльци</string>
   <string name="edit_done" fuzzy="true">съхранѥниѥ</string>
   <string name="color_theme_select">ѳєма</string>
+  <string name="talk_snackbar_survey_text">​Спасибо​ за использованїе ​страницъ​ ѻбсꙋжденїѧ. ​не​ моглѝ ​бы​ ​вывы​ ​помочь​ на́мъ ᲂулꙋчшить приложе́нїе принѧ́въ ᲂу҆ча́стїе ​въ​ ѻпросе?</string>
+  <string name="talk_snackbar_survey_action_text">​Ⱀⰰⱍⰰⱅⱐ</string>
 </resources>

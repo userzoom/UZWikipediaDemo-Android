@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Authors:
 * Aefgh39622
+* Amire80
 * Ans
 * B20180
 * Bluegram
 * CodeNameBOSS
+* Ekminarin
 * Geonuch
 * Horus
 * Just Sayori
@@ -14,7 +16,9 @@
 * Octahedron80
 * Patsagorn Y.
 * Pon44695
+* Ppnplus
 * Prame Tan
+* Trisorn Triboon
 -->
 <resources>
   <string name="app_name_prod">วิกิพีเดีย</string>
@@ -39,13 +43,19 @@
   <string name="offline_load_error_retry">ลองใหม่</string>
   <string name="page_error_back_to_main">ย้อนกลับ</string>
   <string name="error_back">ย้อนกลับ</string>
+  <string name="error_next">ถัดไป</string>
   <string name="menu_clear_all_history">ล้างประวัติ</string>
   <string name="history_item_deleted">ลบ %s ออกจากประวัติแล้ว</string>
   <string name="history_items_deleted">ลบบทความ %d เรื่องออกจากประวัติแล้ว</string>
   <string name="history_item_delete_undo">เลิกทำ</string>
   <string name="notification_archive_undo">เลิกทำ</string>
   <string name="app_settings">การตั้งค่าแอป</string>
+  <string name="search_tab_tooltip">แตะไอคอนอีกครั้งเพื่อเริ่มพิมพ์คำค้นหาโดยตรง</string>
   <string name="history_list_title">ประวัติ</string>
+  <string name="image_content_description">ภาพ: %s</string>
+  <string name="page_content_description">หน้า: %s</string>
+  <string name="wikimedia_commons">วิกิมีเดียคอมมอนส์</string>
+  <string name="wikidata">วิกิสนเทศ</string>
   <string name="dialog_title_clear_history">ล้างประวัติการเข้าชม</string>
   <string name="dialog_message_clear_history">การกระทำนี้จะลบประวัติการใช้งานของคุณทั้งหมดและปิดแท็บปัจจุบัน คุณแน่ใจหรือไม่?</string>
   <string name="dialog_message_clear_history_yes">ใช่</string>
@@ -53,11 +63,27 @@
   <string name="share_via">แบ่งปันผ่าน</string>
   <string name="image_share_via">แบ่งปันผ่าน</string>
   <string name="search_redirect_from">เปลี่ยนทางจาก %s</string>
+  <string name="page_edit_history_activity_title">ประวัติรุ่นแก้ไข: %s</string>
+  <string name="page_edit_history_minor_edit">&lt;b&gt;ล&lt;/b&gt; %s</string>
+  <string name="page_edit_history_comment_placeholder">สรุปการแก้ไขว่าง</string>
+  <string name="page_edit_history_search_or_filter_edits_hint">ค้นหาหรือกรองการแก้ไข</string>
+  <string name="page_edit_history_filter_by">กรองตาม</string>
+  <string name="page_edit_history_filter_by_all">การแก้ไขทั้งหมด (%s)</string>
+  <string name="page_edit_history_filter_by_user">การแก้ไขโดยผู้ใช้ (%s)</string>
+  <string name="page_edit_history_filter_by_anon">การแก้ไขนิรนาม (%s)</string>
+  <string name="page_edit_history_filter_by_bot">การแก้ไขโดยบอต (%s)</string>
   <string name="menu_page_show_tabs">แสดงแท็บ</string>
   <string name="menu_page_other_languages">เปลี่ยนภาษา</string>
   <string name="menu_page_find_in_page">ค้นหาในบทความ</string>
+  <string name="menu_page_add_to_watchlist">เพิ่มเข้ารายการเฝ้าดู</string>
+  <string name="menu_page_watch">เฝ้าดู</string>
+  <string name="menu_page_unwatch">เลิกเฝ้าดู</string>
   <string name="menu_page_view_talk">ดูหน้าอภิปราย</string>
+  <string name="menu_page_talk_page">หน้าอภิปราย</string>
   <string name="menu_page_view_edit_history">ดูประวัติการแก้ไข</string>
+  <string name="menu_page_edit_history">ประวัติการแก้ไข</string>
+  <string name="menu_page_remove_from_watchlist">เอาออกจากรายการเฝ้าดู</string>
+  <string name="menu_page_watched">เฝ้าดูอยู่</string>
   <string name="edit_section_find_in_page">ค้นหาในหน้า</string>
   <string name="menu_page_font_and_theme">แบบอักษรและชุดตกแต่ง</string>
   <string name="menu_page_add_to_list">เพิ่มในรายการอ่าน</string>
@@ -65,10 +91,13 @@
   <string name="feed_card_add_to_list">เพิ่มในรายการอ่าน</string>
   <string name="feed_card_add_to_default_list">บันทึก</string>
   <string name="menu_page_share">แบ่งปันลิงก์</string>
+  <string name="menu_article_share">แบ่งปันบทความ</string>
+  <string name="menu_page_article_share">แบ่งปัน</string>
   <string name="menu_page_open_a_new_tab">เปิดแท็บใหม่</string>
   <string name="menu_page_new_tab">แท็บใหม่</string>
   <string name="menu_page_reading_lists">รายการอ่าน</string>
   <string name="menu_page_recently_viewed">ดูล่าสุด</string>
+  <string name="menu_page_archive">เก็บถาวร</string>
   <string name="menu_long_press_open_page">เปิด</string>
   <string name="menu_long_press_open_in_new_tab">เปิดในแท็บใหม่</string>
   <string name="menu_long_press_copy_page">คัดลอกที่อยู่ลิงก์</string>
@@ -76,15 +105,15 @@
   <string name="on_this_day_page_share">แบ่งปัน</string>
   <string name="reading_list_page_share">แบ่งปัน</string>
   <string name="menu_text_select_edit_here">แก้ไขตรงนี้</string>
+  <string name="menu_edit_article">แก้ไขบทความ</string>
   <string name="last_updated_text">ปรับปรุงครั้งล่าสุดเมื่อ %s</string>
   <string name="talk_page_link_text">ดูหน้าคุย</string>
   <string name="edit_history_link_text">ดูประวัติการแก้ไข</string>
   <string name="map_view_link_text">ดูบนแผนที่</string>
   <string name="other_languages_indication_text">อ่านในภาษาอื่น</string>
   <string name="language_count_link_text">มีให้อ่านในอีก %d ภาษา</string>
-  <string name="content_license_cc_by_sa">CC BY-SA 3.0</string>
-  <string name="edit_save_action_license_logged_in">ในการเผยแพร่หน้านี้ คุณได้ยอมรับ&lt;a href=\"%1$s\"&gt;ข้อกำหนดการใช้งาน&lt;/a&gt; และยินยอมเผยแพร่สิ่งที่คุณแก้ไขภายใต้&lt;a href=\"%2$s\"&gt;สัญญาอนุญาต CC BY-SA 3.0&lt;/a&gt; โดยไม่อาจเพิกถอนได้</string>
-  <string name="edit_save_action_license_anon">ในการเผยแพร่หน้านี้ คุณได้ยอมรับ&lt;a href=\"%1$s\"&gt;ข้อกำหนดการใช้งาน&lt;/a&gt; และยินยอมเผยแพร่สิ่งที่คุณแก้ไขภายใต้&lt;a href=\"%2$s\"&gt;สัญญาอนุญาต CC BY-SA 3.0&lt;/a&gt; โดยไม่อาจเพิกถอนได้ การแก้ไขจะถูกถือว่าเป็นของเลขที่อยู่ไอพีของอุปกรณ์ของคุณ คุณจะมีความเป็นส่วนตัวมากขึ้นถ้าคุณ&lt;a href=\"https://#login\"&gt;เข้าสู่ระบบ&lt;/a&gt;</string>
+  <string name="edit_save_action_license_logged_in">ในการเผยแพร่หน้านี้ คุณได้ยอมรับ&lt;a href=\"%1$s\"&gt;ข้อกำหนดการใช้งาน&lt;/a&gt; และยินยอมเผยแพร่สิ่งที่คุณแก้ไขภายใต้&lt;a href=\"%2$s\"&gt;สัญญาอนุญาต CC BY-SA 4.0&lt;/a&gt; โดยไม่อาจเพิกถอนได้</string>
+  <string name="edit_save_action_license_anon">ในการเผยแพร่หน้านี้ คุณได้ยอมรับ&lt;a href=\"%1$s\"&gt;ข้อกำหนดการใช้งาน&lt;/a&gt; และยินยอมเผยแพร่สิ่งที่คุณแก้ไขภายใต้&lt;a href=\"%2$s\"&gt;สัญญาอนุญาต CC BY-SA 4.0&lt;/a&gt; โดยไม่อาจเพิกถอนได้ การแก้ไขจะถูกถือว่าเป็นของเลขที่อยู่ไอพีของอุปกรณ์ของคุณ คุณจะมีความเป็นส่วนตัวมากขึ้นถ้าคุณ&lt;a href=\"https://#login\"&gt;เข้าสู่ระบบ&lt;/a&gt;</string>
   <string name="preference_title_language">ภาษาของวิกิพีเดีย</string>
   <string name="langlinks_filter_hint">ค้นหา</string>
   <string name="langlinks_empty">หน้านี้ไม่มีในภาษาอื่น</string>
@@ -151,10 +180,11 @@
   <string name="dialog_create_account_checking_progress">กำลังยืนยัน</string>
   <string name="create_account_email_hint">อีเมล (ไม่จำเป็น)</string>
   <string name="create_account_password_repeat_hint">พิมพ์รหัสผ่านซ้ำ</string>
+  <string name="create_account_password_is_username">ห้ามรหัสผ่านซ้ำกับชื่อผู้ใช้</string>
   <string name="create_account_passwords_mismatch_error">รหัสผ่านไม่ตรงกัน</string>
   <string name="create_account_email_error">ที่อยู่อีเมลไม่ถูกต้อง</string>
   <string name="create_account_username_error">ตัวอักษรในชื่อผู้ใช้ไม่ถูกต้อง</string>
-  <string name="create_account_password_error">รหัสผ่านไม่ถูกต้อง</string>
+  <string name="create_account_password_error">รหัสผ่านต้องมีอักขระอย่างน้อย 8 ตัว</string>
   <string name="create_account_generic_error">ไม่สามารถสร้างบัญชีได้</string>
   <string name="create_account_next">ถัดไป</string>
   <string name="email_recommendation_dialog_title">สร้างบัญชีโดยไม่มีที่อยู่อีเมลหรือไม่?</string>
@@ -168,6 +198,7 @@
   <string name="create_account_ip_block_help_url">https://en.wikipedia.org/wiki/Help:I_have_been_blocked</string>
   <string name="create_account_ip_block_details">รายละเอียด</string>
   <string name="preferences_general_heading">ทั่วไป</string>
+  <string name="preferences_account_heading">บัญชี</string>
   <string name="wikipedia_app_faq">คำถามที่พบบ่อยเกี่ยวกับแอปวิกิพีเดีย</string>
   <string name="send_feedback">ส่งคำติชมแอป</string>
   <string name="create_account_account_created_toast">สร้างบัญชีแล้ว!</string>
@@ -180,9 +211,6 @@
   <string name="preference_summary_sync_reading_lists_from_account">ซิงค์รายการอ่านในแต่ละอุปกรณ์ด้วยการบันทึกลงในบัญชีวิกิพีเดีย \"%s\"</string>
   <string name="preference_dialog_of_turning_off_reading_list_sync_title">ลบรายการอ่านที่ซิงค์จาก \"%s\" หรือไม่?</string>
   <string name="preference_dialog_of_turning_off_reading_list_sync_text">การกระทำนี้จะลบรายการอ่านที่ซิงค์มาทั้งหมดออกจากที่เก็บข้อมูลระยะไกล แน่ใจหรือไม่ว่าจะลบรายการอ่านทั้งหมดออกจากบัญชีของคุณ \"%s\"?</string>
-  <string name="preferences_privacy_settings_heading">ความเป็นส่วนตัว</string>
-  <string name="preference_title_eventlogging_opt_in">ส่งรายงานการใช้</string>
-  <string name="preference_summary_eventlogging_opt_in">อนุญาตให้วิกิมีเดียเก็บข้อมูลการใช้แอปของคุณเพื่อพัฒนาแอปให้ดีขึ้น</string>
   <string name="preference_title_auto_upload_crash_reports">ส่งรายงานข้อขัดข้อง</string>
   <string name="preference_summary_auto_upload_crash_reports">อนุญาตให้แอปส่งรายงานข้อขัดข้องไปยังบริการของบุคคลที่สามโดยอัตโนมัติ เพื่อเราจะได้ตรวจสอบและแก้ไขปัญหาได้รวดเร็วและง่ายดายยิ่งขึ้น</string>
   <string name="editing_error_spamblacklist">ตรวจพบลิงก์ไปยังโดเมนที่ถูกระงับ (%s) กรุณาลบและลองอีกครั้ง</string>
@@ -194,6 +222,7 @@
   <string name="page_protected_can_not_edit">ขออภัย ปัจจุบันบัญชีของคุณไม่มีสิทธิ์เพียงพอที่จะแก้ไขหน้านี้</string>
   <string name="page_protected_can_not_edit_anon">ขออภัย ปัจจุบันหน้านี้จำเป็นต้องเข้าสู่ระบบเพื่อแก้ไข</string>
   <string name="page_protected_can_not_edit_title">หน้านี้ถูกป้องกัน</string>
+  <string name="page_watchlist_overflow_menu_onboarding_tooltip_title">เพิ่มเข้ารายการเฝ้าดู</string>
   <string name="settings_item_preferences">ตั้งค่า</string>
   <string name="settings_activity_title">การตั้งค่า</string>
   <string name="about_description">เกี่ยวกับแอปวิกิพีเดีย</string>
@@ -203,17 +232,17 @@
   <string name="offline_reading_and_data_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ?uselang=th#Offline_reading_and_data</string>
   <string name="android_app_faq_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ?uselang=th</string>
   <string name="android_app_request_an_account_url">https://en.wikipedia.org/wiki/Wikipedia:Request_an_account</string>
-  <string name="cc_by_sa_3_url">https://creativecommons.org/licenses/by-sa/3.0/deed.th</string>
+  <string name="cc_by_sa_4_url">https://creativecommons.org/licenses/by-sa/4.0/deed.th</string>
   <string name="cc_0_url">https://creativecommons.org/publicdomain/zero/1.0/deed.th</string>
-  <string name="android_app_edit_help_url">https://m.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits/th</string>
-  <string name="suggested_edits_image_tags_help_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits#Image_tags</string>
+  <string name="android_app_edit_help_url" fuzzy="true">https://m.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits/th</string>
+  <string name="suggested_edits_image_tags_help_url" fuzzy="true">https://www.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits#Image_tags</string>
   <string name="about_libraries_heading">ไลบรารีที่ใช้งาน</string>
   <string name="about_contributors_heading">ผู้มีส่วนร่วม</string>
   <string name="about_contributors">&lt;a href=\"https://www.mediawiki.org/wiki/Wikimedia_Apps/Team/Android\"&gt;เพจของทีม&lt;/a&gt;</string>
   <string name="about_translators_heading">ผู้แปล</string>
   <string name="about_translators_translatewiki">แอปนี้แปลโดยผู้แปลอาสาสมัครจาก &lt;a href=\"https://translatewiki.net\"&gt;translatewiki.net&lt;/a&gt;</string>
   <string name="about_app_license_heading">สัญญาอนุญาต</string>
-  <string name="about_app_license">ซอร์สโค้ดอยู่ที่ &lt;a href=\"https://gerrit.wikimedia.org/r/#/admin/projects/apps/android/wikipedia\"&gt;Gerrit&lt;/a&gt; และ &lt;a href=\"https://github.com/wikimedia/apps-android-wikipedia\"&gt;GitHub&lt;/a&gt; ภายใต้ &lt;a href=\"https://phabricator.wikimedia.org/diffusion/APAW/browse/master/COPYING?view=raw\"&gt;Apache 2.0 License&lt;/a&gt; เนื้อหาถูกเผยแพร่ภายใต้ &lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Text_of_Creative_Commons_Attribution-ShareAlike_3.0_Unported_License\"&gt;Creative Commons Attribution-ShareAlike License&lt;/a&gt; เว้นแต่จะระบุเป็นอย่างอื่น</string>
+  <string name="about_app_license" fuzzy="true">ซอร์สโค้ดอยู่ที่ &lt;a href=\"https://gerrit.wikimedia.org/r/#/admin/projects/apps/android/wikipedia\"&gt;Gerrit&lt;/a&gt; และ &lt;a href=\"https://github.com/wikimedia/apps-android-wikipedia\"&gt;GitHub&lt;/a&gt; ภายใต้ &lt;a href=\"https://www.apache.org/licenses/LICENSE-2.0\"&gt;Apache 2.0 License&lt;/a&gt; เนื้อหาถูกเผยแพร่ภายใต้ &lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Text_of_Creative_Commons_Attribution-ShareAlike_3.0_Unported_License\"&gt;Creative Commons Attribution-ShareAlike License&lt;/a&gt; เว้นแต่จะระบุเป็นอย่างอื่น</string>
   <string name="about_wmf">ผลิตภัณฑ์ของ&lt;a href=\"https://wikimediafoundation.org/\"&gt;มูลนิธิวิกิมีเดีย&lt;/a&gt;</string>
   <string name="about_activity_title">เกี่ยวกับ</string>
   <string name="edit_abandon_confirm">หน้านี้ถูกแก้ไขแล้ว คุณแน่ใจหรือไม่ว่าต้องการออกโดยไม่บันทึกการเปลี่ยนแปลง?</string>
@@ -228,6 +257,7 @@
   <string name="edit_preview">แสดงตัวอย่าง</string>
   <string name="edit_undo">เลิกทำ</string>
   <string name="edit_redo">ทำซ้ำ</string>
+  <string name="edit_rollback">ย้อนรวดเดียว</string>
   <string name="edit_zoom_in">ซูมเข้า</string>
   <string name="edit_zoom_out">ซูมออก</string>
   <string name="edit_summary_tag_typo">แก้ไขการสะกด</string>
@@ -237,10 +267,12 @@
   <string name="edit_summary_tag_other_hint">วิธีการอื่นที่คุณปรับปรุงบทความนี้</string>
   <string name="edit_conflict_title">แก้ไขชนกัน</string>
   <string name="edit_conflict_message">หน้านี้ได้ถูกแก้ไขโดยผู้ใช้คนอื่นไปแล้ว และเมื่อคุณแก้ไขจึงมีการชนกันเกิดขึ้น คุณสามารถแก้ปัญหาเบื้องต้นโดยการคัดลอกการแก้ไขของคุณ และลองโหลดหน้านี้ใหม่ แล้วแก้ไขอีกครั้ง</string>
+  <string name="edit_notices_please_read">โปรดอ่านก่อนแก้ไข</string>
   <string name="find_next">ค้นหาถัดไป</string>
   <string name="find_previous">ค้นหาก่อนหน้า</string>
   <string name="find_first_occurence">นี่คือสิ่งแรกที่พบ</string>
   <string name="find_last_occurence">นี่คือสิ่งสุดท้ายที่พบ</string>
+  <string name="article_opened_in_background_tab">เปิดบทความในแท็บเบื้องหลังแล้ว</string>
   <string name="abusefilter_title_warn">การแก้ไขนี้อาจเป็นการแก้ไขที่ไม่สร้างสรรค์ คุณแน่ใจหรือไม่ว่าต้องการเผยแพร่การแก้ไขนี้?</string>
   <string name="abusefilter_title_disallow">คุณไม่สามารถเผยแพร่การแก้ไขนี้ได้ โปรดย้อนกลับและเปลี่ยนแปลง</string>
   <string name="abusefilter_text_warn">ตัวกรองอัตโนมัติได้ระบุการแก้ไขนี้ว่าอาจไม่สร้างสรรค์ โดยอาจมีปัญหาใดปัญหาหนึ่งต่อไปนี้:&lt;br /&gt;&lt;br /&gt;· พิมพ์ด้วยตัวพิมพ์ใหญ่ทั้งหมด&lt;br /&gt;· บทความเปล่าหรือการสร้างสแปม&lt;br /&gt;· แหล่งข้อมูลอื่นหรือภาพที่ไม่เกี่ยวข้อง&lt;br /&gt;· อักขระซ้ำกัน</string>
@@ -285,6 +317,7 @@
   <string name="gallery_save_success">บันทึกไฟล์แล้ว</string>
   <string name="gallery_error_video_failed">ไม่สามารถเล่นวิดีโอได้</string>
   <string name="gallery_save_image_write_permission_rationale">การบันทึกรูปภาพต้องใช้สิทธิอนุญาตให้เขียนลงในที่เก็บข้อมูลในอุปกรณ์ของคุณ</string>
+  <string name="gallery_edit_button_content_description">แก้ไขคำบรรยายภาพ</string>
   <string name="gallery_add_image_caption_button">เพิ่มคำบรรยายภาพ</string>
   <string name="gallery_add_image_caption_in_language_button">เพิ่มคำบรรยายภาพ (%s)</string>
   <string name="err_cannot_save_file">ไม่สามารถบันทึกไฟล์ได้</string>
@@ -338,6 +371,9 @@
   <string name="location_permissions_enable_prompt">เปิดใช้งานสิทธิอนุญาตตำแหน่งที่ตั้งเพื่อดูสถานที่ใกล้คุณ</string>
   <string name="location_permissions_enable_action">เปิด</string>
   <string name="error_webview_updating">Android System WebView กำลังได้รับการปรับปรุงในขณะนี้ โปรดลองอีกครั้งในอีกสักครู่</string>
+  <plurals name="multi_items_selected">
+    <item quantity="other">เลือกอยู่ %d</item>
+  </plurals>
   <string name="multi_select_items_selected">เลือกอยู่ %d</string>
   <string name="error_message_generic">เกิดข้อผิดพลาด</string>
   <string name="view_link_preview_error_button_dismiss">รับทราบ</string>
@@ -353,6 +389,14 @@
   <string name="page_footer_license_text">เนื้อหาอนุญาตให้เผยแพร่ภายใต้ $1 เว้นแต่ระบุไว้เป็นอื่น</string>
   <string name="empty_tab_title">แท็บใหม่</string>
   <string name="menu_save_all_tabs">บันทึกแท็บทั้งหมด</string>
+  <string name="error_blocked_title">ชื่อผู้ใช้หรือที่อยู่ IP ของคุณถูกบล็อก</string>
+  <string name="error_blocked_by">บล็อกโดย &lt;a href=\"%2$s\"&gt;%1$s&lt;/a&gt;</string>
+  <string name="error_blocked_reason">เหตุผลที่ให้ไว้คือ: %s</string>
+  <string name="error_blocked_start">เวลาเริ่มต้นการบล็อก: %s</string>
+  <string name="error_blocked_expiry">เวลาหมดอายุการบล็อก: %s</string>
+  <string name="error_blocked_id">ID การบล็อก: %s</string>
+  <string name="error_blocked_footer">คุณสามารถติดต่อ &lt;a href=\"%2$s\"&gt;%1$s&lt;/a&gt; หรือ&lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Administrators\"&gt;ผู้ดูแลระบบ&lt;/a&gt;คนอื่นเพื่อพูดคุยเกี่ยวกับการบล็อกได้</string>
+  <string name="error_blocked_footer_no_blocker">คุณสามารถติดต่อ&lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Administrators\"&gt;ผู้ดูแลระบบ&lt;/a&gt;เพื่อพูดคุยเกี่ยวกับการบล็อกได้</string>
   <string name="crash_report_activity_title">แอพพลิเคชันเกิดข้อผิดพลาด</string>
   <string name="crash_report_relaunch_or_quit">เราขออภัย แอปวิกิพีเดียพบปัญหาและสิ้นสุดการทำงาน\n\nคุณต้องการเริ่มการทำงานใหม่หรือออกจากแอป</string>
   <string name="crash_report_relaunch">เริ่มการทำงานใหม่</string>
@@ -378,20 +422,27 @@
   <string name="text_size_decrease">ลดขนาดข้อความ</string>
   <string name="text_size_percent_default">%s (ค่าเริ่มต้น)</string>
   <string name="text_style_title">แบบอักษร</string>
+  <string name="theme_category_reading">การอ่าน</string>
+  <string name="theme_category_editing">การแก้ไข</string>
+  <string name="reading_focus_mode">โหมดโฟกัสการอ่าน</string>
+  <string name="nav_item_saved">บันทึกแล้ว</string>
   <string name="reading_list_save_to">บันทึกลงในรายการอ่าน</string>
   <string name="reading_list_move_to">ย้ายลงในรายการอ่าน</string>
   <string name="reading_list_create_new">สร้างใหม่</string>
   <string name="reading_list_title_exists">รายการอ่าน \"%s\" มีอยู่แล้ว</string>
   <string name="reading_list_article_added_to_named">เพิ่ม %1$s ลงใน %2$s แล้ว</string>
+  <string name="reading_list_article_added_to_default_list">บันทึก %s แล้ว คุณต้องการเพิ่มเข้ารายการหรือไม่?</string>
   <string name="reading_list_article_moved_to_named">ย้าย %1$s ไปยัง %2$s แล้ว</string>
   <string name="reading_list_article_already_exists_message">เสร็จไปแล้ว! %1$s มี %2$s อยู่แล้ว</string>
   <string name="reading_list_articles_already_exist_message">เสร็จไปแล้ว! %s มีบทความทั้งหมดอยู่แล้ว</string>
   <string name="reading_list_added_view_button">ดูรายการ</string>
   <string name="reading_list_add_to_list_button">เพิ่มลงในรายการ</string>
-  <string name="format_reading_list_statistical_summary_singular">1 บทความ, %1$.2f MB</string>
-  <string name="format_reading_list_statistical_summary_plural">%1$d บทความ, %2$.2f MB</string>
-  <string name="format_reading_list_statistical_detail_singular">%1$d จาก 1 บทความที่ใช้ได้ขณะออฟไลน์, %2$.2f MB</string>
-  <string name="format_reading_list_statistical_detail_plural">%1$d จาก %2$d บทความที่ใช้ได้ขณะออฟไลน์, %3$.2f MB</string>
+  <plurals name="format_reading_list_statistical_summary">
+    <item quantity="other">%1$d บทความ, %2$.2f MB</item>
+  </plurals>
+  <plurals name="format_reading_list_statistical_detail">
+    <item quantity="other">%1$d จาก %2$d บทความสามารถใช้ได้ขณะออฟไลน์, %3$.2f MB</item>
+  </plurals>
   <string name="reading_list_sort">เรียงลำดับ</string>
   <string name="reading_list_sort_ellipsis">เรียงตาม…</string>
   <string name="reading_list_sort_by_name">เรียงตามชื่อ</string>
@@ -401,6 +452,8 @@
   <string name="reading_list_sort_by_created">เรียงตามวันที่สร้าง (ล่าสุด)</string>
   <string name="reading_list_sort_by_created_desc">เรียงตามวันที่สร้าง (เก่าสุด)</string>
   <string name="reading_list_menu_delete">ลบรายการ</string>
+  <string name="reading_list_menu_select">เลือก</string>
+  <string name="reading_list_menu_unselect">ยกเลิกเลือก</string>
   <string name="reading_list_menu_rename">แก้ไขชื่อ/คำอธิบาย</string>
   <string name="reading_list_action_menu_remove_from_offline">เอาออกจากออฟไลน์</string>
   <string name="reading_list_action_menu_save_for_offline">บันทึกสำหรับออฟไลน์</string>
@@ -412,23 +465,24 @@
   <string name="reading_list_name_hint">ชื่อรายการนี้</string>
   <string name="reading_list_description_hint">คำอธิบาย (ไม่ระบุก็ได้)</string>
   <string name="reading_list_item_deleted">ลบ %s ออกจากรายการแล้ว</string>
+  <plurals name="reading_list_articles_deleted">
+    <item quantity="other">เอา %d บทความออกจากรายการแล้ว</item>
+  </plurals>
+  <plurals name="reading_list_articles_deleted_from_list">
+    <item quantity="other">เอา %d บทความออกจาก %s แล้ว</item>
+  </plurals>
   <string name="reading_list_items_deleted">ลบ %d บทความออกจากรายการแล้ว</string>
   <string name="reading_lists_item_deleted">เอา %s ออกจากรายการแล้ว</string>
   <string name="reading_list_item_delete_undo">เลิกทำ</string>
   <string name="reading_list_deleted">ลบ %s แล้ว</string>
   <string name="saved_list_empty_title">ยังไม่มีรายการอ่าน</string>
   <string name="reading_lists_empty_message">เพิ่มบทความลงในรายการสำหรับอ่านภายหลังได้แม้กระทั่งตอนที่คุณออฟไลน์</string>
-  <string name="reading_lists_onboarding_intro">เพิ่มบทความลงในรายการสำหรับอ่านภายหลังได้แม้กระทั่งตอนที่คุณออฟไลน์!</string>
-  <string name="reading_lists_onboarding_for_example">ตัวอย่าง</string>
-  <string name="reading_lists_onboarding_example1">สถานที่ที่อยากไป</string>
-  <string name="reading_lists_onboarding_example2">สัตว์ที่ชื่นชอบ</string>
-  <string name="reading_lists_onboarding_example3">สำรวจอวกาศ</string>
-  <string name="reading_lists_onboarding_got_it">เข้าใจแล้ว</string>
   <string name="reading_list_empty">คุณไม่ได้เพิ่มบทความใด ๆ ลงในรายการนี้</string>
   <string name="reading_list_article_offline">ใช้ได้ขณะออฟไลน์</string>
   <string name="reading_list_article_make_offline">ทำให้บทความนี้ใช้ได้ขณะออฟไลน์</string>
   <string name="reading_list_add_to_other_list">เพิ่มลงในรายการอ่านอื่น</string>
   <string name="reading_list_move_to_other_list">ย้ายไปยังรายการอ่านอื่น</string>
+  <string name="reading_list_move_from_to_other_list">ย้ายจาก %s ไปยังรายการอ่านอื่น</string>
   <string name="reading_list_remove_from_list">เอาออกจาก %s</string>
   <string name="reading_list_remove_from_lists">ลบออกจากรายการอ่าน</string>
   <string name="reading_list_select_item">เลือก</string>
@@ -461,7 +515,7 @@
   <string name="reading_list_prompt_turned_sync_on_dialog_text">คุณสามารถซิงค์บทความที่บันทึกลงในรายการอ่านกับบัญชีวิกิพีเดียของคุณได้แล้วตอนนี้ &lt;a href=\"#faq\"&gt;เรียนรู้เพิ่มเติม&lt;/a&gt;</string>
   <string name="reading_list_prompt_turned_sync_on_dialog_do_not_show">อย่าแสดงสิ่งนี้อีก</string>
   <string name="reading_list_prompt_turned_sync_on_dialog_enable_syncing">เปิดใช้งานการซิงค์</string>
-  <string name="reading_list_prompt_turned_sync_on_dialog_no_thanks">ไม่ ขอบคุณ</string>
+  <string name="reading_list_prompt_turned_sync_on_dialog_no_thanks">ไม่ขอบคุณ</string>
   <string name="default_reading_list_name">บันทึกแล้ว</string>
   <string name="default_reading_list_description">รายการเริ่มต้นสำหรับบทความที่บันทึกไว้ของคุณ</string>
   <string name="no_user_lists_title">จัดระเบียบบทความเป็นรายการ</string>
@@ -492,8 +546,18 @@
   <string name="reading_list_remove_from_offline_cancel_button_text">ยกเลิก</string>
   <string name="reading_list_download_using_mobile_data_cancel_button_text">ยกเลิก</string>
   <string name="reading_list_split_dialog_ok_button_text">ตกลง</string>
+  <string name="reading_list_delete_lists_dialog_delete_button_text">ลบ</string>
+  <string name="reading_list_activity_title">รายการอ่าน: %s</string>
+  <string name="reading_lists_action_menu_export_lists">ส่งออก</string>
+  <string name="reading_lists_preview_save_button">บันทึก</string>
+  <string name="reading_lists_preview_save_dialog_title">บันทึกรายการ</string>
+  <string name="reading_lists_preview_save_dialog_title_hint">ชื่อเรื่อง</string>
+  <string name="reading_lists_preview_save_dialog_cancel">ยกเลิก</string>
+  <string name="reading_lists_preview_save_dialog_save">บันทึก</string>
+  <string name="reading_lists_preview_saved_snackbar_action">ดู</string>
   <string name="user_option_sync_label">การตั้งค่า</string>
   <string name="notification_reverted_title">การแก้ไขที่ถูกย้อน</string>
+  <string name="notification_channel_title">กำลังดาวน์โหลดบทความ</string>
   <string name="notification_channel_description">ความคืบหน้าการดาวน์โหลด</string>
   <string name="notification_syncing_pause_button">หยุดชั่วคราว</string>
   <string name="notification_syncing_resume_button">ทำต่อ</string>
@@ -543,6 +607,9 @@
   <string name="notifications_view_archived_button_text">ดูการแจ้งเตือนที่เก็บถาวร</string>
   <string name="notification_preferences_title">การตั้งค่าการแจ้งเตือน</string>
   <string name="notifications_mark_unread">ทำเครื่องหมายว่ายังไม่ได้อ่าน</string>
+  <string name="notifications_mark_all_as_read">ทำเครื่องหมายทั้งหมดว่าอ่านแล้ว</string>
+  <string name="notifications_direct_reply_action">ตอบกลับ</string>
+  <string name="watchlist_title">รายการเฝ้าดู</string>
   <string name="preference_title_notification_poll">การแจ้งเตือนโพล</string>
   <string name="preference_summary_notification_poll">อนุญาตให้แอปใช้ข้อมูลเพื่อตรวจสอบการแจ้งเตือนใหม่ในเบื้องหลัง</string>
   <string name="preference_category_notification_types">ชนิดการแจ้งเตือนในแอป</string>
@@ -559,7 +626,26 @@
   <string name="preference_title_notification_mention">การกล่าวถึง</string>
   <string name="preference_summary_notification_mention">มีคนกล่าวถึงคุณในหน้า</string>
   <string name="preference_title_notification_user_talk">หน้าคุย</string>
-  <string name="preference_summary_notification_user_talk">ข้อความจากหน้าคุย</string>
+  <string name="preference_summary_notification_user_talk">ข้อความและการตอบกลับจากหน้าคุย</string>
+  <string name="preference_title_notification_email_user">ได้รับอีเมล</string>
+  <string name="preference_summary_notification_email_user">มีคนส่งอีเมลถึงคุณผ่านวิกิ</string>
+  <string name="preference_title_notification_user_rights">เปลี่ยนแปลงสิทธิ์ผู้ใช้</string>
+  <string name="preference_category_display_settings">การตั้งค่าการแสดงผล</string>
+  <string name="notifications_channel_group_wikipedia_notifications_title">วิกิพีเดีย</string>
+  <string name="notifications_channel_group_wikipedia_notifications_description">การแจ้งเตือนจากวิกิพีเดีย</string>
+  <string name="notifications_channel_group_other_title">อื่น ๆ</string>
+  <string name="notifications_filter_label">กรองการแจ้งเตือน</string>
+  <string name="notifications_filter_icon_content_description">กรองการแจ้งเตือน</string>
+  <string name="notifications_filter_update_app_languages">ปรับปรุงภาษาของแอป</string>
+  <string name="notifications_select_all_filters">เลือกตัวกรองทั้งหมด</string>
+  <string name="notifications_tab_filter_all">ทั้งหมด</string>
+  <string name="notifications_menu_mark_as_read">ทำเครื่องหมายว่าอ่านแล้ว</string>
+  <string name="notifications_menu_mark_as_unread">ทำเครื่องหมายว่ายังไม่ได้อ่าน</string>
+  <string name="notifications_swipe_action_read">อ่านแล้ว</string>
+  <string name="notifications_wiki_filter_header">ตัวกรองวิกิ</string>
+  <string name="notifications_all_wikis_text">วิกิทั้งหมด</string>
+  <string name="notifications_all_types_text">ทุกประเภท</string>
+  <string name="notifications_menu_user_talk_page">หน้าคุยของ %s</string>
   <string name="view_because_you_read_card_title">เนื่องจากคุณอ่าน</string>
   <string name="view_random_card_title">ตัวสุ่ม</string>
   <string name="view_random_article_card_title">สุ่มบทความ</string>
@@ -589,7 +675,7 @@
   </plurals>
   <string name="view_continue_reading_card_subtitle_today">วันนี้</string>
   <string name="view_continue_reading_card_subtitle_read_date">อ่านเมื่อ %s</string>
-  <string name="view_announcement_card_negative_action">ไม่ ขอบคุณ</string>
+  <string name="view_announcement_card_negative_action">ไม่ขอบคุณ</string>
   <string name="view_offline_card_text">ไม่สามารถโหลดเนื้อหาขณะออฟไลน์ได้</string>
   <string name="view_featured_article_card_title">บทความคัดสรร</string>
   <string name="view_static_card_save_button_label">บันทึก</string>
@@ -616,6 +702,8 @@
   <string name="feed_lang_selection_dialog_cancel_button_text">ยกเลิก</string>
   <string name="feed_accessibility_card_text">คุณได้มาถึงส่วนล่างสุดของฟีดแล้ว</string>
   <string name="feed_accessibility_card_load_more_button">โหลดเพิ่มเติม</string>
+  <string name="top_read_activity_title">อ่านมากที่สุดบน %s</string>
+  <string name="tabs_activity_title">ป้ายระบุ</string>
   <string name="description_edit_text_hint">คำอธิบายบทความ</string>
   <string name="description_edit_article_description_label">บทความ</string>
   <string name="description_edit_translate_article_description_label_per_language">คำอธิบายบทความ (%s)</string>
@@ -639,14 +727,19 @@
   <string name="description_edit_anon_limit">ขอบคุณที่สนใจแก้ไขคำอธิบายบทความอย่างต่อเนื่อง! หากต้องการทำการแก้ไขเพิ่มเติม โปรดเข้าสู่ระบบบัญชีวิกิพีเดียของคุณ</string>
   <string name="description_edit_license_notice">การเปลี่ยนคำอธิบายบทความถือว่าฉันยอมรับ&lt;a href=\"%1$s\"&gt;ข้อกำหนดในการใช้งาน&lt;/a&gt;และต้องการเผยแพร่การมีส่วนร่วมของคุณภายใต้สัญญาอนุญาต&lt;a href=\"%2$s\"&gt;ครีเอทีฟคอมมอนส์ CC0&lt;/a&gt; โดยไม่สามารถยกเลิกได้</string>
   <string name="description_edit_helper_text_lowercase_warning">มักจะขึ้นต้นด้วยตัวอักษรพิมพ์เล็ก</string>
+  <string name="description_edit_voice_input_description">การป้อนข้อมูลด้วยเสียง</string>
   <string name="description_too_short">ข้อความสั้นเกินไป</string>
   <string name="description_ends_with_punctuation">ข้อความต้องไม่ลงท้ายด้วยเครื่องหมายวรรคตอน</string>
+  <string name="description_starts_with_uppercase">ขึ้นต้นด้วยตัวพิมพ์เล็ก นอกจากคำแรกจะเป็นคำนามเฉพาะ</string>
+  <string name="description_starts_with_lowercase">หลีกเลี่ยงการขึ้นต้นด้วยตัวพิมพ์เล็ก</string>
+  <string name="description_is_in_different_language">ดูเหมือนว่าข้อความจะปรากฏในภาษาที่ไม่ต้องการ ภาษาต้องเป็น %s</string>
   <string name="description_edit_success_saved">เผยแพร่คำอธิบายบทความแล้ว!</string>
   <string name="description_edit_success_saved_snackbar">เผยแพร่คำอธิบายบทความแล้ว!</string>
   <string name="description_edit_success_saved_in_lang_snackbar">เผยแพร่คำอธิบายบทความแล้ว! (%s)</string>
   <string name="description_edit_success_saved_image_caption_snackbar">เผยแพร่คำบรรยายภาพแล้ว!</string>
   <string name="description_edit_success_saved_image_caption_in_lang_snackbar">เผยแพร่คำบรรยายภาพแล้ว! (%s)</string>
   <string name="description_edit_success_saved_image_tags_snackbar">เผยแพร่ป้ายกำกับภาพแล้ว!</string>
+  <string name="description_edit_success_se_general_feed_link_snackbar">เพลิดเพลินกับสิ่งนั้นใช่หรือไม่? ช่วยเราเพิ่มอีก</string>
   <string name="description_edit_success_encouragement">คุณทำให้วิกิพีเดียดีขึ้นสำหรับทุกคน</string>
   <string name="description_edit_success_done">เสร็จสิ้น</string>
   <string name="description_edit_success_did_you_know">คุณรู้หรือไม่</string>
@@ -657,6 +750,10 @@
   <string name="description_edit_tutorial_keep_it_short_instructions">ควรเขียนให้พอดีหนึ่งบรรทัด และเขียนตั้งแต่ 2-12 คำ</string>
   <string name="description_edit_tutorial_button_label_start_editing">เริ่มแก้ไข</string>
   <string name="description_edit_tutorial_promise">ฉันสัญญาว่าจะไม่ใช้คุณลักษณะนี้ในทางที่ผิด</string>
+  <string name="description_edit_tutorial_machine_suggestions_title">เครื่องแนะนำ</string>
+  <string name="customize_toolbar_category_toolbar">แถบเครื่องมือ</string>
+  <string name="customize_toolbar_category_menu">เมนู</string>
+  <string name="customize_toolbar_reset_to_default_button">รีเซ็ตเป็นค่าเริ่มต้น</string>
   <string name="suggested_edits_describe_articles">อธิบายบทความ</string>
   <string name="suggested_edits_caption_images">เขียนคำอธิบายภาพ</string>
   <string name="suggested_edits_tag_images">เพิ่มป้ายระบุให้กับภาพ</string>
@@ -700,10 +797,10 @@
   <string name="suggested_edits_feed_card_add_translation_in_language_button">เพิ่มคำอธิบายบทความ (%s)</string>
   <string name="suggested_edits_tasks_onboarding_get_started">เริ่มต้นใช้งาน</string>
   <string name="suggested_edits_image_preview_dialog_caption_in_language_title">คำบรรยายภาพ (%s)</string>
-  <string name="suggested_edits_image_preview_dialog_description_in_language_title">คำอธิบายภาพ (%s)</string>
   <string name="suggested_edits_image_preview_dialog_image">ภาพ</string>
+  <string name="suggested_edits_image_preview_dialog_file_commons">ไฟล์จากวิกิมีเดียคอมมอนส์</string>
   <string name="suggested_edits_image_preview_dialog_artist">ศิลปิน</string>
-  <string name="suggested_edits_image_preview_dialog_tags">ป้ายกำกับ</string>
+  <string name="suggested_edits_image_preview_dialog_tags">ป้ายระบุ</string>
   <string name="suggested_edits_image_preview_dialog_date">วันที่</string>
   <string name="suggested_edits_image_preview_dialog_source">ที่มา/ผู้ถ่ายภาพ</string>
   <string name="suggested_edits_image_preview_dialog_licensing">การอนุญาตใช้สิทธิ</string>
@@ -717,6 +814,7 @@
   <string name="suggested_edits_feed_card_add_image_caption">เพิ่มคำบรรยายภาพ</string>
   <string name="suggested_edits_feed_card_translate_image_caption">เพิ่มคำบรรยายภาพ (%s)</string>
   <string name="suggested_edits_feed_card_add_image_tags">เพิ่มป้ายกำกับภาพ</string>
+  <string name="suggested_edits_snackbar_survey_text">ประสบการณ์ในการแก้ไขของคุณเป็นอย่างไรบ้าง โปรดสละเวลาสักครู่เพื่อทำแบบสอบถามเกี่ยวกับการแก้ไขจากภายในแอป</string>
   <string name="suggested_edits_snackbar_survey_action_text">ทำแบบสำรวจ</string>
   <string name="suggested_edits_task_action_text_add">เพิ่ม</string>
   <string name="suggested_edits_task_action_text_translate">แปล</string>
@@ -724,6 +822,7 @@
   <string name="suggested_edits_image_tags">ป้ายกำกับภาพ</string>
   <string name="suggested_edits_image_tags_publishing">กำลังเผยแพร่</string>
   <string name="suggested_edits_image_tags_published">เผยแพร่แล้ว</string>
+  <string name="suggested_edits_image_tags_onboarding_title">การเพิ่มป้ายระบุให้กับภาพช่วยให้สามารถค้นหาภาพได้ง่ายขึ้น</string>
   <string name="suggested_edits_image_tags_onboarding_note">เฉพาะแท็กที่คุณยืนยันที่จะถูกเพิ่มไปยังภาพ</string>
   <string name="suggested_edits_image_tags_published_list">แท็กที่เผยแพร่แล้ว</string>
   <string name="suggested_edits_image_tags_search">ค้นหาแท็ก</string>
@@ -750,6 +849,7 @@
     <item quantity="one">%d วัน</item>
     <item quantity="other">%d วัน</item>
   </plurals>
+  <string name="suggested_edits_what_is_title">การแก้ไขที่แนะนำคืออะไร</string>
   <string name="suggested_edits_learn_more">เรียนรู้เพิ่มเติม</string>
   <string name="suggested_edits_paused_title">หยุดชั่วคราว</string>
   <string name="suggested_edits_disabled_title">ปิดใช้งาน</string>
@@ -764,9 +864,15 @@
   <string name="suggested_edits_contribution_type_label">ชนิดการมีส่วนร่วม</string>
   <string name="suggested_edits_contribution_image_label">ภาพ</string>
   <string name="suggested_edits_contribution_article_label">บทความ</string>
+  <string name="suggested_edits_contribution_type_title">%1$d %2$s</string>
   <string name="suggested_edits_contribution_date_yesterday_text">เมื่อวานนี้</string>
+  <string name="suggested_edits_encourage_account_creation_title">คุณรู้หรือไม่ว่าทุกคนสามารถแก้ไขวิกิพีเดียได้?</string>
   <string name="suggested_edits_encourage_account_creation_login_button">เข้าสู่ระบบ / เข้าร่วมวิกิพีเดีย</string>
+  <string name="suggested_edits_contribution_type_image_tag">ป้ายกำกับภาพ</string>
   <string name="file_page_activity_title">หน้าไฟล์</string>
+  <string name="file_page_add_image_caption_button">เพิ่มคำบรรยายภาพ</string>
+  <string name="file_page_add_image_tags_button">เพิ่มป้ายกำกับภาพ</string>
+  <string name="file_page_edit_button_content_description">แก้ไข %s</string>
   <string name="description_edit_revert_subtitle">ขอบคุณที่แก้ไขวิกิพีเดีย!</string>
   <string name="description_edit_revert_intro">เรารู้ว่าคุณพยายามอย่างดีที่สุด แต่ผู้ตรวจทานคนใดคนหนึ่งมีข้อสงสัย เหตุผลที่เป็นไปได้ที่การแก้ไขของคุณถูกย้อนมี:</string>
   <string name="description_edit_revert_reason1">การมีส่วนร่วมของคุณไม่สอดคล้องตาม&lt;a href=\"%1$s\"&gt;แนวปฏิบัติ&lt;/a&gt;ข้อใดข้อหนึ่ง</string>
@@ -785,8 +891,6 @@
   <string name="onboarding_explore_text">สำรวจเนื้อหาใหม่ ๆ ในวิกิพีเดียด้วยฟีดสำรวจที่ปรับปรุงอย่างต่อเนื่อง &lt;br/&gt; &lt;b&gt;ปรับแต่ง&lt;/b&gt;ฟีดให้ตรงตามความสนใจของคุณ ไม่ว่าจะเป็นเรื่องเกี่ยวกับเหตุการณ์&lt;b&gt;วันนี้ในอดีต&lt;/b&gt; หรือ&lt;b&gt;สุ่ม&lt;/b&gt;เนื้อหาต่าง ๆ</string>
   <string name="onboarding_reading_list_sync_title">รายการอ่านที่มีการซิงค์</string>
   <string name="onboarding_reading_list_sync_text_v2">คุณสามารถสร้างรายการอ่านจากบทความที่คุณต้องการอ่านในภายหลังแม้กระทั่งเมื่อคุณออฟไลน์ได้ &lt;br/&gt;เข้าสู่ระบบบัญชีวิกิพีเดียของคุณเพื่อซิงค์รายการอ่านของคุณ &lt;a href=\"#login\"&gt;เข้าร่วมวิกิพีเดีย&lt;/a&gt;</string>
-  <string name="onboarding_analytics_title">ส่งข้อมูลแบบไม่ระบุตัวตน</string>
-  <string name="onboarding_analytics_offline_text">ช่วยพัฒนาแอปให้ดีขึ้นด้วยการบอกให้เรารู้เกี่ยวกับการใช้งานของคุณ ข้อมูลที่รวบรวมจะเป็นแบบไม่ระบุตัวตน &lt;a href=\"#privacy\"&gt;เรียนรู้เพิ่มเติม&lt;/a&gt;</string>
   <string name="onboarding_analytics_switch_title">ส่งข้อมูลการใช้งาน</string>
   <string name="onboarding_got_it">เข้าใจแล้ว</string>
   <string name="onboarding_multilingual_secondary_text">เราได้พบภาษาดังต่อไปนี้บนอุปกรณ์ของคุณ:</string>
@@ -801,10 +905,13 @@
   <string name="this_year">ปีนี้</string>
   <string name="on_this_day_dialog_next_month">เดือนถัดไป</string>
   <string name="on_this_day_dialog_previous_month">เดือนก่อนหน้า</string>
+  <string name="on_this_day_open_date_picker">เปิดตัวช่วยเลือกวันที่</string>
   <plurals name="diff_years">
     <item quantity="one">ปีที่ผ่านมา</item>
     <item quantity="other">%d ปีที่ผ่านมา</item>
   </plurals>
+  <string name="on_this_day_end_of_scroll_message">คุณเดินทางข้ามเวลา 🚀</string>
+  <string name="on_this_day_back_to_future">กลับสู่อนาคต</string>
   <string name="languages_list_activity_title">เพิ่มภาษา</string>
   <string name="languages_list_suggested_text">แนะนำ</string>
   <string name="languages_list_all_text">ภาษาทั้งหมด</string>
@@ -825,7 +932,7 @@
   <string name="dialog_of_remove_chinese_variants_from_app_lang_title">เอารูปแบบภาษาจีนออกจากภาษาแอปของคุณหรือไม่</string>
   <string name="dialog_of_remove_chinese_variants_from_app_lang_text">ขณะนี้คุณตั้งค่ารูปแบบภาษาจีนทั้งตัวเต็มและตัวย่อไว้ในภาษาแอปของคุณ ปรับปรุงการตั้งค่าภาษาแอปของคุณหรือไม่</string>
   <string name="dialog_of_remove_chinese_variants_from_app_lang_edit">แก้ไขภาษา</string>
-  <string name="dialog_of_remove_chinese_variants_from_app_lang_no">ไม่ ขอบคุณ</string>
+  <string name="dialog_of_remove_chinese_variants_from_app_lang_no">ไม่ขอบคุณ</string>
   <string name="remove_language_dialog_cancel_button_text">ยกเลิก</string>
   <string name="remove_language_dialog_ok_button_text">ตกลง</string>
   <string name="remove_all_language_warning_dialog_ok_button_text">ตกลง</string>
@@ -838,21 +945,78 @@
   <string name="content_description_for_page_indicator">หน้า %1$d จาก %2$d</string>
   <string name="wikitext_bold">ตัวหนา</string>
   <string name="wikitext_italic">ตัวเอน</string>
+  <string name="wikitext_code">รหัส</string>
   <string name="wikitext_link">ลิงก์</string>
   <string name="wikitext_bulleted_list">รายการสัญลักษณ์</string>
   <string name="wikitext_numbered_list">รายการลำดับเลข</string>
   <string name="wikitext_template">แม่แบบ</string>
   <string name="wikitext_reference">แหล่งอ้างอิง</string>
   <string name="wikitext_preview_link">แสดงตัวอย่างลิงก์</string>
+  <string name="insert_media_advanced_settings">การตั้งค่าขั้นสูง</string>
+  <string name="insert_media_advanced_settings_wrap_image">ตัดข้อความรอบ ๆ รูปภาพ</string>
+  <string name="insert_media_advanced_settings_image_size_custom_width">ความกว้าง</string>
+  <string name="insert_media_advanced_settings_image_size_custom_height">ความสูง</string>
+  <string name="insert_media_advanced_settings_image_size_custom_px">พิกเซล</string>
   <string name="main_drawer_help">วิธีใช้</string>
   <string name="main_drawer_login">เข้าสู่ระบบ / เข้าร่วมวิกิพีเดีย</string>
+  <string name="main_tooltip_text">สวัสดี %s คุณรู้หรือไม่ว่าทุกคนสามารถแก้ไขวิกิพีเดียได้?</string>
+  <string name="main_tooltip_text_v2">คุณรู้หรือไม่ว่าทุกคนสามารถแก้ไขวิกิพีเดียได้?</string>
   <string name="main_tooltip_action_button">เริ่มต้นใช้งาน</string>
+  <string name="main_tooltip_watchlist_title">รายการเฝ้าดู</string>
   <string name="custom_date_picker_dialog_ok_button_text">ตกลง</string>
   <string name="text_input_dialog_ok_button_text">ตกลง</string>
   <string name="text_input_dialog_cancel_button_text">ยกเลิก</string>
   <string name="custom_date_picker_dialog_cancel_button_text">ยกเลิก</string>
   <string name="talk_title">คุย</string>
+  <string name="talk_user_title">คุย: %s</string>
+  <string name="talk_new_topic">หัวข้อใหม่</string>
+  <string name="talk_page_empty">หน้าคุยนี้ว่างเปล่า</string>
   <string name="talk_add_reply">ตอบกลับ</string>
   <string name="talk_no_subject">(ไม่มีหัวเรื่อง)</string>
   <string name="talk_reply_subject">หัวเรื่อง</string>
+  <string name="talk_reply_hint">เขียนการตอบกลับ</string>
+  <string name="talk_message_hint">เขียนข้อความ</string>
+  <string name="talk_message_empty">ข้อความต้องไม่ว่างเปล่า</string>
+  <string name="talk_subject_empty">หัวเรื่องต้องไม่ว่างเปล่า</string>
+  <string name="talk_overflow_sort_by">เรียงตาม</string>
+  <string name="talk_overflow_sort_date_published">วันที่เผยแพร่</string>
+  <string name="menu_option_share_edit">แบ่งปันการแก้ไข</string>
+  <string name="menu_option_user_contributions">การมีส่วนร่วมของ %s</string>
+  <string name="watchlist_details_watch_label">เฝ้าดู</string>
+  <string name="watchlist_details_next_edit">การแก้ไขถัดไป</string>
+  <string name="watchlist_details_prev_edit">การแก้ไขก่อนหน้า</string>
+  <string name="thank_label">ขอบคุณ</string>
+  <string name="view_user_page">ดูหน้าผู้ใช้</string>
+  <string name="thank_dialog_positive_button_text">ส่งคำขอบคุณ</string>
+  <string name="thank_dialog_negative_button_text">ยกเลิก</string>
+  <string name="menu_option_view_user_contributions">ดูการเข้ามีส่วนร่วมของผู้ใช้</string>
+  <string name="revision_diff_compare">เปรียบเทียบรุ่นแก้ไข</string>
+  <string name="revision_diff_compare_title">เปรียบเทียบรุ่นแก้ไข: %s</string>
+  <string name="revision_diff_from">จาก:</string>
+  <string name="revision_diff_to">ถึง:</string>
+  <string name="revision_compare_button">เปรียบเทียบ</string>
+  <string name="watchlist_page_add_to_watchlist_snackbar_action">เปลี่ยน</string>
+  <string name="watchlist_page_add_to_watchlist_snackbar_period_permanently">ถาวร</string>
+  <string name="watchlist_page_add_to_watchlist_snackbar_period_for_one_week">1 สัปดาห์</string>
+  <string name="watchlist_page_add_to_watchlist_snackbar_period_for_one_month">1 เดือน</string>
+  <string name="watchlist_page_add_to_watchlist_snackbar_period_for_three_months">3 เดือน</string>
+  <string name="watchlist_page_add_to_watchlist_snackbar_period_for_six_months">6 เดือน</string>
+  <string name="watchlist_expiry_dialog_one_week">1 สัปดาห์</string>
+  <string name="watchlist_expiry_dialog_one_month">1 เดือน</string>
+  <string name="watchlist_expiry_dialog_three_months">3 เดือน</string>
+  <string name="watchlist_expiry_dialog_six_months">6 เดือน</string>
+  <string name="watchlist_filter_all">ทั้งหมด</string>
+  <string name="watchlist_filter_talk">คุย</string>
+  <string name="watchlist_filter_pages">หน้า</string>
+  <string name="watchlist_filter_other">อื่น ๆ</string>
+  <string name="watchlist_page_moved">ถูกย้าย</string>
+  <string name="watchlist_page_protected">ถูกป้องกัน</string>
+  <string name="watchlist_page_deleted">ถูกลบ</string>
+  <string name="watchlist_filter_type_of_change_header">ประเภทของการเปลี่ยน</string>
+  <string name="action_item_categories">หมวดหมู่</string>
+  <string name="category_tab_articles">บทความ</string>
+  <string name="category_tab_subcategories">หมวดหมู่ย่อย</string>
+  <string name="category_empty">ไม่พบบทความในหมวดหมู่นี้</string>
+  <string name="subcategory_empty">ไม่พบหมวดหมู่ย่อยในหมวดหมู่นี้</string>
+  <string name="revision_initial_none">ไม่มี (นี่คือรุ่นแก้ไขแรก)</string>
 </resources>

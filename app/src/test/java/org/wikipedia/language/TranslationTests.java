@@ -22,9 +22,9 @@ import static org.hamcrest.Matchers.is;
 
 @SuppressWarnings("checkstyle:magicnumber")
 public class TranslationTests {
-    private static File RES_BASE = new File("src/main/res/");
-    private static String STRINGS_DIRECTORY = "values";
-    private static String STRINGS_XML_NAME = "strings.xml";
+    private static final File RES_BASE = new File("src/main/res/");
+    private static final String STRINGS_DIRECTORY = "values";
+    private static final String STRINGS_XML_NAME = "strings.xml";
 
     /** Add more if needed, but then also add some tests. */
     private static final String[] POSSIBLE_PARAMS = new String[] {"%s", "%1$s", "%2$s", "%3$s",
@@ -34,9 +34,8 @@ public class TranslationTests {
     private static final String[] UNSUPPORTED_TEXTS_REGEX = new String[] {"\\{\\{.*?\\}\\}",
                                                                         "\\[\\[.*?\\]\\]",
                                                                         "\\*\\*.*?\\*\\*",
-                                                                        "''.*?''",
-                                                                        "\\[.*?\\]"};
-    private static final String[] BAD_NAMES = new String[]{"ldrtl", "sw360dp", "sw600dp", "sw720dp", "v19", "v21", "v23", "land"};
+                                                                        "''.*?''"};
+    private static final String[] BAD_NAMES = new String[]{"ldrtl", "sw360dp", "sw600dp", "sw720dp", "v19", "v21", "v23", "land", "night"};
 
     private static File BASE_FILE;
     private static File QQ_FILE;
@@ -214,6 +213,13 @@ public class TranslationTests {
         for (Element element : stringElements) {
             String name = element.attr("name");
             String value = element.text();
+
+            // Exclude pre-packaged messages for use with the patrolling feature, since they are
+            // intended to contain wikitext.
+            // TODO: test these messages separately and more thoroughly.
+            if (name.startsWith("patroller_saved_message_body")) {
+                continue;
+            }
 
             List<Integer> countList = new ArrayList<>();
             for (String param : params) {

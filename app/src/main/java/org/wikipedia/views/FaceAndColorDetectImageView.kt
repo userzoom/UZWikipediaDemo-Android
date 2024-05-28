@@ -19,43 +19,45 @@ import com.bumptech.glide.request.target.Target
 import org.wikipedia.settings.Prefs
 import org.wikipedia.util.CenterCropWithFaceTransformation
 import org.wikipedia.util.WhiteBackgroundTransformation
-import java.util.*
 
-class FaceAndColorDetectImageView constructor(context: Context, attrs: AttributeSet? = null) : AppCompatImageView(context, attrs) {
+class FaceAndColorDetectImageView : AppCompatImageView {
 
     interface OnImageLoadListener {
-        fun onImageLoaded(palette: Palette)
+        fun onImageLoaded(palette: Palette, bmpWidth: Int, bmpHeight: Int)
         fun onImageFailed()
     }
 
+    constructor(context: Context) : super(context)
+    constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
+    constructor(context: Context, attrs: AttributeSet?, defStyle: Int) : super(context, attrs, defStyle)
+
     private fun shouldDetectFace(uri: Uri): Boolean {
         // TODO: not perfect; should ideally detect based on MIME type.
-        val path = uri.path.orEmpty().toLowerCase(Locale.ROOT)
-        return path.endsWith(".jpg") || path.endsWith(".jpeg")
+        val path = uri.path.orEmpty()
+        return path.endsWith(".jpg", true) || path.endsWith(".jpeg", true)
     }
 
-    @JvmOverloads
-    fun loadImage(uri: Uri?, roundedCorners: Boolean = false, listener: OnImageLoadListener? = null) {
+    fun loadImage(uri: Uri?, roundedCorners: Boolean = false, cropped: Boolean = true, emptyPlaceholder: Boolean = false, listener: OnImageLoadListener? = null) {
         val placeholder = ViewUtil.getPlaceholderDrawable(context)
-        if (!Prefs.isImageDownloadEnabled() || uri == null) {
+        if (!Prefs.isImageDownloadEnabled || uri == null) {
             setImageDrawable(placeholder)
             return
         }
         var builder = Glide.with(this)
                 .load(uri)
-                .placeholder(placeholder)
+                .placeholder(if (emptyPlaceholder) null else placeholder)
                 .error(placeholder)
                 .downsample(DownsampleStrategy.CENTER_INSIDE)
         if (listener != null) {
             builder = builder.listener(object : RequestListener<Drawable?> {
-                override fun onLoadFailed(e: GlideException?, model: Any, target: Target<Drawable?>, isFirstResource: Boolean): Boolean {
+                override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable?>, isFirstResource: Boolean): Boolean {
                     listener.onImageFailed()
                     return false
                 }
 
-                override fun onResourceReady(resource: Drawable?, model: Any, target: Target<Drawable?>, dataSource: DataSource, isFirstResource: Boolean): Boolean {
+                override fun onResourceReady(resource: Drawable, model: Any, target: Target<Drawable?>, dataSource: DataSource, isFirstResource: Boolean): Boolean {
                     if (resource is BitmapDrawable && resource.bitmap != null) {
-                        listener.onImageLoaded(Palette.from(resource.bitmap).generate())
+                        listener.onImageLoaded(Palette.from(resource.bitmap).generate(), resource.bitmap.width, resource.bitmap.height)
                     } else {
                         listener.onImageFailed()
                     }
@@ -63,10 +65,14 @@ class FaceAndColorDetectImageView constructor(context: Context, attrs: Attribute
                 }
             })
         }
-        builder = if (shouldDetectFace(uri)) {
-            builder.transform(if (roundedCorners) FACE_DETECT_TRANSFORM_AND_ROUNDED_CORNERS else FACE_DETECT_TRANSFORM)
+        builder = if (cropped) {
+            if (shouldDetectFace(uri)) {
+                builder.transform(if (roundedCorners) FACE_DETECT_TRANSFORM_AND_ROUNDED_CORNERS else FACE_DETECT_TRANSFORM)
+            } else {
+                builder.transform(if (roundedCorners) ViewUtil.CENTER_CROP_LARGE_ROUNDED_CORNERS else CENTER_CROP_WHITE_BACKGROUND)
+            }
         } else {
-            builder.transform(if (roundedCorners) ViewUtil.CENTER_CROP_LARGE_ROUNDED_CORNERS else CENTER_CROP_WHITE_BACKGROUND)
+            builder.transform(WhiteBackgroundTransformation())
         }
         builder.into(this)
     }
@@ -76,8 +82,8 @@ class FaceAndColorDetectImageView constructor(context: Context, attrs: Attribute
     }
 
     companion object {
-        private val FACE_DETECT_TRANSFORM = CenterCropWithFaceTransformation()
-        private val FACE_DETECT_TRANSFORM_AND_ROUNDED_CORNERS = MultiTransformation(FACE_DETECT_TRANSFORM, ViewUtil.ROUNDED_CORNERS)
-        private val CENTER_CROP_WHITE_BACKGROUND = MultiTransformation(CenterCrop(), WhiteBackgroundTransformation())
+        private val FACE_DETECT_TRANSFORM by lazy { CenterCropWithFaceTransformation() }
+        private val FACE_DETECT_TRANSFORM_AND_ROUNDED_CORNERS by lazy { MultiTransformation(FACE_DETECT_TRANSFORM, ViewUtil.ROUNDED_CORNERS) }
+        private val CENTER_CROP_WHITE_BACKGROUND by lazy { MultiTransformation(CenterCrop(), WhiteBackgroundTransformation()) }
     }
 }

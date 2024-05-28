@@ -31,6 +31,7 @@
   <string name="offline_load_error_retry">Ɛreḍ tikkelt-nniḍen</string>
   <string name="page_error_back_to_main">Uɣal ar deffir</string>
   <string name="error_back">Uɣal ɣer deffir</string>
+  <string name="error_next">Ɣer zdat</string>
   <string name="menu_clear_all_history">Sfeḍ amazray</string>
   <string name="history_item_deleted">%s yettwakkes seg umazray</string>
   <string name="history_items_deleted">%d n imagraden ttwakksen seg umazray</string>
@@ -50,6 +51,8 @@
   <string name="menu_page_other_languages">Fren tutlayt</string>
   <string name="menu_page_find_in_page">Af-d deg umagrad</string>
   <string name="menu_page_add_to_watchlist">Rnu ɣer umuɣ n uḍfar</string>
+  <string name="menu_page_view_talk">Wali asebter n usqerdec</string>
+  <string name="menu_page_view_edit_history">Wali azray n ubeddel</string>
   <string name="menu_page_remove_from_watchlist">Kkes seg umuɣ n uḍfar</string>
   <string name="edit_section_find_in_page">Nadi deg usebter</string>
   <string name="menu_page_font_and_theme">Tasefsit d usentel</string>
@@ -75,9 +78,8 @@
   <string name="map_view_link_text">Sken ɣef tkarḍa</string>
   <string name="other_languages_indication_text">Γer deg tutlayt-nniḍen</string>
   <string name="language_count_link_text">Yella di %d n tutlayin nniḍen</string>
-  <string name="content_license_cc_by_sa">CC BY-SA 3.0</string>
-  <string name="edit_save_action_license_logged_in">S usuffeɣ, ad tqebleḍ &lt;a href=\"%1$s\"&gt;Tiwtilin n useqdec &lt;/a&gt;, udiɣ ad tserseḍ i lebda ittekkiyen-ik ddaw n turagt &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt;.</string>
-  <string name="edit_save_action_license_anon">S usuffeɣ, ad tqebleḍ &lt;a href=\"%1$s\"&gt;tiwtilin n useqdec&lt;/a&gt;, udiɣ ad tserseḍ i lebda ittekkiyen-ik ddaw n turagt &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt;. Akk ayen tbeddleḍ ad ittunefk i tensa IP n yibenk-ik. Ma yella &lt;a href=\"https://#login\"&gt;teqqneḍ&lt;/a&gt;, ad yili ɣur-k ugar n tbaḍnit.</string>
+  <string name="edit_save_action_license_logged_in" fuzzy="true">S usuffeɣ, ad tqebleḍ &lt;a href=\"%1$s\"&gt;Tiwtilin n useqdec &lt;/a&gt;, udiɣ ad tserseḍ i lebda ittekkiyen-ik ddaw n turagt &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt;.</string>
+  <string name="edit_save_action_license_anon" fuzzy="true">S usuffeɣ, ad tqebleḍ &lt;a href=\"%1$s\"&gt;tiwtilin n useqdec&lt;/a&gt;, udiɣ ad tserseḍ i lebda ittekkiyen-ik ddaw n turagt &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt;. Akk ayen tbeddleḍ ad ittunefk i tensa IP n yibenk-ik. Ma yella &lt;a href=\"https://#login\"&gt;teqqneḍ&lt;/a&gt;, ad yili ɣur-k ugar n tbaḍnit.</string>
   <string name="preference_title_language">Tutlayt n wikipedia</string>
   <string name="langlinks_filter_hint">Nadi</string>
   <string name="langlinks_empty">Asebter-agi ulac-it di tutlayin-nniḍen.</string>
@@ -147,7 +149,7 @@
   <string name="create_account_passwords_mismatch_error">Awal uffiren ur menṭaḍen ara</string>
   <string name="create_account_email_error">Yir tansa imayl</string>
   <string name="create_account_username_error">Yir isekkilen deg isem n useqdac</string>
-  <string name="create_account_password_error">Yir awal uffir</string>
+  <string name="create_account_password_error" fuzzy="true">Yir awal uffir</string>
   <string name="create_account_generic_error">Ur izmir ara ad yernu amiḍan</string>
   <string name="create_account_next">Ar zdat</string>
   <string name="email_recommendation_dialog_title">Asnulfu n umiḍan war tansa imayl?</string>
@@ -161,6 +163,7 @@
   <string name="create_account_ip_block_help_url">https://en.wikipedia.org/wiki/Help:I_have_been_blocked</string>
   <string name="create_account_ip_block_details">Ttfaṣil</string>
   <string name="preferences_general_heading">Amatu</string>
+  <string name="preferences_account_heading">Amiḍan</string>
   <string name="wikipedia_app_faq">Isteqsiyen FAQ n isnasen Wikipedia</string>
   <string name="send_feedback">Azen-d tikti ɣef usnas</string>
   <string name="create_account_account_created_toast">Amiḍan yettwarna!</string>
@@ -173,9 +176,6 @@
   <string name="preference_summary_sync_reading_lists_from_account">Mtawi tibdarin n tɣuri gar yibenkan yemgaraden s usekles-nsen n umḍan-ik(im) \"%s\" n Wikipedia</string>
   <string name="preference_dialog_of_turning_off_reading_list_sync_title">Tukksa n umtawi n tebdarin n tɣuri seg \"%s\"?</string>
   <string name="preference_dialog_of_turning_off_reading_list_sync_text">Aya ad yekkes akk tibdarin n tɣuri yemtawin seg tazwara seg uklas anmeggag. Tukksa n tebdarin yemtawin akk seg umiḍan-ik(im) \"%s\"?</string>
-  <string name="preferences_privacy_settings_heading">Tabaḍnit</string>
-  <string name="preference_title_eventlogging_opt_in">Azen ineqqisen n useqdec</string>
-  <string name="preference_summary_eventlogging_opt_in">Eǧǧ Wikimedia ad yelqeḍ talɣut ɣef wamek tseqdaceḍ asnas akken ad t-terreḍ igarrez ugar.</string>
   <string name="preference_title_auto_upload_crash_reports">Azen ineqqisen n uɣelluy</string>
   <string name="preference_summary_auto_upload_crash_reports">Sireg asnas ad yazen ineqqisen n wuguren ar HockeyApp, asaǧǧaw n yimeẓla-nniḍen, s wudem awurman, akken ad nizmir ad nesleḍ sakin ad nesseɣti ugur s tɣawla, s wudem fessusen.</string>
   <string name="editing_error_spamblacklist">Tuṭṭfa n iseɣwan ar tɣula iweḥlen (%s). Ma ulac aɣilif, kkes-iten sakin ɛreḍ tikelt-nniḍen.</string>
@@ -197,17 +197,15 @@
   <string name="offline_reading_and_data_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ#Offline_reading_and_data</string>
   <string name="android_app_faq_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ/fr</string>
   <string name="android_app_request_an_account_url">https://en.wikipedia.org/wiki/Wikipedia:Request_an_account</string>
-  <string name="cc_by_sa_3_url">https://creativecommons.org/licenses/by-sa/3.0/</string>
-  <string name="cc_0_url">https://creativecommons.org/publicdomain/zero/1.0/</string>
-  <string name="android_app_edit_help_url">https://m.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits</string>
-  <string name="suggested_edits_image_tags_help_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits#Image_tags</string>
+  <string name="android_app_edit_help_url" fuzzy="true">https://m.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits</string>
+  <string name="suggested_edits_image_tags_help_url" fuzzy="true">https://www.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits#Image_tags</string>
   <string name="about_libraries_heading">Timkaṛḍiyin yettwasqedcen</string>
   <string name="about_contributors_heading">Imttekkiyen</string>
   <string name="about_contributors">&lt;a href=\"https://www.mediawiki.org/wiki/Wikimedia_Apps/Team/Android\"&gt;Team page&lt;/a&gt;</string>
   <string name="about_translators_heading">Imsuqal</string>
   <string name="about_translators_translatewiki">Asnas-agi suqlen-t imsuqal iwiziwen n &lt;a href=\"https://translatewiki.net\"&gt;translatewiki.net&lt;/a&gt;.</string>
   <string name="about_app_license_heading">Turagt</string>
-  <string name="about_app_license">Tangalt aɣbalu yella di &lt;a href=\"https://gerrit.wikimedia.org/r/#/admin/projects/apps/android/wikipedia\"&gt;Gerrit&lt;/a&gt; akked &lt;a href=\"https://github.com/wikimedia/apps-android-wikipedia\"&gt;GitHub&lt;/a&gt; daw n  &lt;a href=\"https://phabricator.wikimedia.org/diffusion/APAW/browse/master/COPYING?view=raw\"&gt;turagt Apache 2.0&lt;/a&gt;. Ala ma yettwammel akken-nniḍen, agbur yella daw n &lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Text_of_Creative_Commons_Attribution-ShareAlike_3.0_Unported_License\"&gt;turagt Creative Commons Attribution-ShareAlike&lt;/a&gt;.</string>
+  <string name="about_app_license" fuzzy="true">Tangalt aɣbalu yella di &lt;a href=\"https://gerrit.wikimedia.org/r/#/admin/projects/apps/android/wikipedia\"&gt;Gerrit&lt;/a&gt; akked &lt;a href=\"https://github.com/wikimedia/apps-android-wikipedia\"&gt;GitHub&lt;/a&gt; daw n  &lt;a href=\"https://phabricator.wikimedia.org/diffusion/APAW/browse/master/COPYING?view=raw\"&gt;turagt Apache 2.0&lt;/a&gt;. Ala ma yettwammel akken-nniḍen, agbur yella daw n &lt;a href=\"https://en.wikipedia.org/wiki/Wikipedia:Text_of_Creative_Commons_Attribution-ShareAlike_3.0_Unported_License\"&gt;turagt Creative Commons Attribution-ShareAlike&lt;/a&gt;.</string>
   <string name="about_wmf">Afaris n &lt;a href=\"https://wikimediafoundation.org/\"&gt;tesbeddit Wikimedia&lt;/a&gt;</string>
   <string name="about_activity_title">Ɣef</string>
   <string name="edit_abandon_confirm">Asebter-agi yettusnifel. Tebɣid ad teffɣeḍ war ma teskelseḍ asnifel-ik?</string>
@@ -368,10 +366,6 @@
   <string name="reading_list_articles_already_exist_message">Kullec igerrez! %s igber yakan akk imagraden.</string>
   <string name="reading_list_added_view_button">Sken tabdart</string>
   <string name="reading_list_add_to_list_button">Rnu ɣer wumuɣ</string>
-  <string name="format_reading_list_statistical_summary_singular">1 n umagrad, %1$.2f MAṬ</string>
-  <string name="format_reading_list_statistical_summary_plural">%1$d n imagraden, %2$.2f MAṬ</string>
-  <string name="format_reading_list_statistical_detail_singular">%1$d si 1 n imagraden yellan s war tuqqna, %2$.2f MAṬ</string>
-  <string name="format_reading_list_statistical_detail_plural">%1$d si %2$d n imagraden yellan s war tuqqna, %3$.2f MAṬ</string>
   <string name="reading_list_sort">Smizzwer</string>
   <string name="reading_list_sort_ellipsis">Fren s...</string>
   <string name="reading_list_sort_by_name">Smizzwer s yisem</string>
@@ -397,12 +391,6 @@
   <string name="reading_list_deleted">%s yettwakkes</string>
   <string name="saved_list_empty_title">Ulac yakan tabdart n tɣuri</string>
   <string name="reading_lists_empty_message">Sekles imagraden deg tebdarin n tɣuri akken ad tizmireḍ ad ten-twaliḍ ticki, ɣas s war tuqqna.</string>
-  <string name="reading_lists_onboarding_intro">Rnu tibdarin n tɣuri n yimagraden ara teɣreḍ ticki, ɣas s war tuqqna!</string>
-  <string name="reading_lists_onboarding_for_example">Amedya</string>
-  <string name="reading_lists_onboarding_example1">Imeḍqan ar terzuḍ</string>
-  <string name="reading_lists_onboarding_example2">Iɣeṛsiwen tḥemleḍ</string>
-  <string name="reading_lists_onboarding_example3">Asnirem n tallunt</string>
-  <string name="reading_lists_onboarding_got_it">Awi-t</string>
   <string name="reading_list_empty">UR ɣur-k ara imagraden yettwarnan ar tebdart-agi.</string>
   <string name="reading_list_article_offline">Yella s war tuqqna</string>
   <string name="reading_list_article_make_offline">ECred afaris-agi yella di war tuqqna</string>
@@ -501,7 +489,7 @@
   <string name="preference_title_notification_mention">Abdar</string>
   <string name="preference_summary_notification_mention">Yella win i k-d-ibedren deg usebter</string>
   <string name="preference_title_notification_user_talk">Asebter n umeslay</string>
-  <string name="preference_summary_notification_user_talk">Iznan n yisebtar n umeslay</string>
+  <string name="preference_summary_notification_user_talk" fuzzy="true">Iznan n yisebtar n umeslay</string>
   <string name="view_because_you_read_card_title">Acku teɣriḍ</string>
   <string name="view_random_card_title">Agacuran</string>
   <string name="view_next_random_article">Sali-d amagrad nniden agacuran</string>
@@ -563,7 +551,9 @@
   <string name="description_edit_help_wikidata_guide">Amnir n Wikidata  n tira n yeglamen</string>
   <string name="description_edit_anon_limit">Tanemmirt imi turiḍ aglam amaynut ! Akken ad tesnifleḍ ugar, qqen ɣer umiḍan-ik Wikipedia.</string>
   <string name="description_edit_license_notice">Ma beddleɣ aglam n uzwel, ad qebleɣ &lt;a href=\"%1$s\"&gt;Tiwtilin n useqdec&lt;/a&gt; udiɣ ad rreɣ i lebda attekki-iw ddaw turagt &lt;a href=\"%2$s\"&gt;Creative Commons CC0&lt;/a&gt;.</string>
-  <string name="description_edit_success_saved" fuzzy="true">Aglam yeffeɣ-d!</string>
+  <string name="description_edit_success_saved">Aglam n umagrad yeffeɣ-d!</string>
+  <string name="description_edit_success_saved_snackbar">Aglam n umagrad yeffeɣ-d!</string>
+  <string name="description_edit_success_saved_in_lang_snackbar">Aglam n umagrad yeffeɣ-d! (%s)</string>
   <string name="description_edit_success_encouragement">Hatan akken kan i terriḍ Wikipedia yelha i yal yiwen</string>
   <string name="description_edit_success_done">Immed</string>
   <string name="description_edit_success_did_you_know">Tezriḍ?</string>
@@ -595,7 +585,6 @@
   <string name="onboarding_explore_title">Tarryin-nniden n usnirem</string>
   <string name="onboarding_explore_text" fuzzy="true">Wali imagraden ufrinen, isental imaynutenakked isumar n tɣuri di tnelli n usnirem.</string>
   <string name="onboarding_reading_list_sync_title" fuzzy="true">Tibdarin n tɣuri s umtawi</string>
-  <string name="onboarding_analytics_title">Azen isefka udrigen</string>
   <string name="onboarding_analytics_switch_title">Azen isefka n useqdec</string>
   <string name="app_shortcuts_random">Agacuran</string>
   <string name="app_shortcuts_continue_reading">Kemmel taɣuri</string>

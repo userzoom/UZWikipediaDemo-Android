@@ -4,72 +4,72 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.LabeledIntent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Parcelable
+import android.os.TransactionTooLargeException
 import android.widget.Toast
 import androidx.core.content.FileProvider
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.core.Observable
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.*
 import org.wikipedia.BuildConfig
 import org.wikipedia.R
 import org.wikipedia.page.PageTitle
 import org.wikipedia.util.DateUtil.getFeedCardDateString
 import org.wikipedia.util.log.L
 import java.io.File
-import java.util.*
 
 object ShareUtil {
     private const val APP_PACKAGE_REGEX = "org\\.wikipedia.*"
     private const val FILE_PROVIDER_AUTHORITY = BuildConfig.APPLICATION_ID + ".fileprovider"
     private const val FILE_PREFIX = "file://"
 
-    private fun shareText(context: Context, subject: String, text: String) {
+    fun shareText(context: Context, subject: String, text: String) {
         val shareIntent = Intent(Intent.ACTION_SEND)
         shareIntent.putExtra(Intent.EXTRA_SUBJECT, subject)
         shareIntent.putExtra(Intent.EXTRA_TEXT, text)
         shareIntent.type = "text/plain"
 
-        val chooserIntent = getIntentChooser(context, shareIntent, context.getString(R.string.share_via))
-        if (chooserIntent == null) {
-            showUnresolvableIntentMessage(context)
-        } else {
-            context.startActivity(chooserIntent)
+        try {
+            val chooserIntent = getIntentChooser(context, shareIntent, context.getString(R.string.share_via))
+            if (chooserIntent == null) {
+                showUnresolvableIntentMessage(context)
+            } else {
+                context.startActivity(chooserIntent)
+            }
+        } catch (e: TransactionTooLargeException) {
+            L.logRemoteErrorIfProd(RuntimeException("Transaction too large for share intent."))
         }
     }
 
-    @JvmStatic
-    fun shareText(context: Context, title: PageTitle) {
+    fun shareText(context: Context, title: PageTitle, withProvenance: Boolean = true) {
         shareText(context, StringUtil.fromHtml(title.displayText).toString(),
-                UriUtil.getUrlWithProvenance(context, title, R.string.prov_share_link))
+                if (withProvenance) UriUtil.getUrlWithProvenance(context, title, R.string.prov_share_link) else title.uri)
     }
 
     fun shareText(context: Context, title: PageTitle, newId: Long, oldId: Long) {
         shareText(context, StringUtil.fromHtml(title.displayText).toString(),
-                title.getWebApiUrl("diff=$newId&oldid=$oldId&variant=${title.wikiSite.languageCode()}"))
+                title.getWebApiUrl("diff=$newId&oldid=$oldId&variant=${title.wikiSite.languageCode}"))
     }
 
-    @JvmStatic
     fun shareImage(context: Context, bmp: Bitmap,
                    imageFileName: String, subject: String, text: String) {
-        Observable.fromCallable {
-                getUriFromFile(context, processBitmapForSharing(context, bmp, imageFileName))
+        CoroutineScope(Dispatchers.Main).launch(CoroutineExceptionHandler { _, msg ->
+            run {
+                displayOnCatchMessage(msg, context)
             }
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe({ uri: Uri? ->
-                if (uri == null) {
-                    displayShareErrorMessage(context)
-                    return@subscribe
-                }
+        }) {
+            val uri = withContext(Dispatchers.IO) { getUriFromFile(context, processBitmapForSharing(context, bmp, imageFileName)) }
+            if (uri == null) {
+                displayShareErrorMessage(context)
+            } else {
                 val chooserIntent = buildImageShareChooserIntent(context, subject, text, uri)
                 context.startActivity(chooserIntent)
-            }) { caught: Throwable -> displayOnCatchMessage(caught, context) }
+            }
+        }
     }
 
-    @JvmStatic
     fun getFeaturedImageShareSubject(context: Context, age: Int): String {
         return context.getString(R.string.feed_featured_image_share_subject) + " | " + getFeedCardDateString(age)
     }
@@ -81,7 +81,7 @@ object ShareUtil {
                 context.resources.getString(R.string.image_share_via))
     }
 
-    private fun getUriFromFile(context: Context, file: File?): Uri? {
+     fun getUriFromFile(context: Context, file: File?): Uri? {
         if (file == null) {
             return null
         }
@@ -118,20 +118,19 @@ object ShareUtil {
                 Toast.LENGTH_SHORT).show()
     }
 
-    @JvmStatic
     fun showUnresolvableIntentMessage(context: Context?) {
         Toast.makeText(context, R.string.error_can_not_process_link, Toast.LENGTH_LONG).show()
     }
 
     private fun getClearShareFolder(context: Context): File? {
-        try {
-            val dir = File(getShareFolder(context), "share")
-            FileUtil.deleteRecursively(dir)
-            return dir
+        return try {
+            File(getShareFolder(context), "share").also {
+                it.deleteRecursively()
+            }
         } catch (caught: Throwable) {
             L.e("Caught " + caught.message, caught)
+            null
         }
-        return null
     }
 
     private fun getShareFolder(context: Context): File {
@@ -153,7 +152,7 @@ object ShareUtil {
     }
 
     fun getIntentChooser(context: Context, intent: Intent, chooserTitle: CharSequence? = null): Intent? {
-        val infoList = context.packageManager.queryIntentActivities(intent, 0)
+        val infoList = context.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
         val excludedComponents = HashSet<ComponentName>()
         infoList.forEach {
             val activityInfo = it.activityInfo
@@ -162,8 +161,9 @@ object ShareUtil {
                 excludedComponents.add(componentName)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            return Intent.createChooser(intent, chooserTitle)
-                    .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, excludedComponents.toTypedArray())
+            return if (excludedComponents.size >= infoList.size) null
+            else Intent.createChooser(intent, chooserTitle)
+                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, excludedComponents.toTypedArray())
         }
         if (infoList.isEmpty()) {
             return null
@@ -188,10 +188,9 @@ object ShareUtil {
         return chooserIntent
     }
 
-    @JvmStatic
     fun canOpenUrlInApp(context: Context, url: String): Boolean {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-        return context.packageManager.queryIntentActivities(intent, 0)
+        return context.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
                 .any { it.activityInfo.packageName.matches(APP_PACKAGE_REGEX.toRegex()) }
     }
 

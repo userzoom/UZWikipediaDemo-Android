@@ -1,56 +1,72 @@
 package org.wikipedia.search
 
-import android.content.Context
-import android.database.Cursor
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView.OnItemClickListener
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
-import androidx.cursoradapter.widget.CursorAdapter
+import androidx.core.view.isInvisible
 import androidx.fragment.app.Fragment
-import androidx.loader.app.LoaderManager
-import androidx.loader.content.CursorLoader
-import androidx.loader.content.Loader
-import io.reactivex.rxjava3.core.Completable
-import io.reactivex.rxjava3.schedulers.Schedulers
-import org.wikipedia.Constants
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.*
 import org.wikipedia.R
 import org.wikipedia.WikipediaApp
-import org.wikipedia.database.contract.SearchHistoryContract
+import org.wikipedia.database.AppDatabase
 import org.wikipedia.databinding.FragmentSearchRecentBinding
-import org.wikipedia.util.FeedbackUtil.setButtonLongPressToast
+import org.wikipedia.dataclient.ServiceFactory
+import org.wikipedia.dataclient.WikiSite
+import org.wikipedia.dataclient.mwapi.MwQueryResult
+import org.wikipedia.page.Namespace
+import org.wikipedia.search.db.RecentSearch
+import org.wikipedia.util.FeedbackUtil.setButtonTooltip
+import org.wikipedia.util.ResourceUtil
+import org.wikipedia.util.log.L
+import org.wikipedia.views.SwipeableItemTouchHelperCallback
+import java.util.concurrent.ConcurrentHashMap
 
-class RecentSearchesFragment : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
+class RecentSearchesFragment : Fragment() {
     interface Callback {
         fun switchToSearch(text: String)
         fun onAddLanguageClicked()
+        fun getLangCode(): String
     }
 
     private var _binding: FragmentSearchRecentBinding? = null
-    private val binding get() = _binding!!
+    val binding get() = _binding!!
+    private val namespaceHints = listOf(Namespace.USER, Namespace.PORTAL, Namespace.HELP)
+    private val namespaceMap = ConcurrentHashMap<String, Map<Namespace, String>>()
+    private val coroutineExceptionHandler = CoroutineExceptionHandler { _, throwable -> L.e(throwable) }
     var callback: Callback? = null
-    private lateinit var adapter: RecentSearchesAdapter
+    val recentSearchList = mutableListOf<RecentSearch>()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSearchRecentBinding.inflate(inflater, container, false)
 
         binding.recentSearchesDeleteButton.setOnClickListener {
-            AlertDialog.Builder(requireContext())
+            MaterialAlertDialogBuilder(requireContext())
                     .setMessage(getString(R.string.clear_recent_searches_confirm))
                     .setPositiveButton(getString(R.string.clear_recent_searches_confirm_yes)) { _, _ ->
-                        Completable.fromAction {
-                            WikipediaApp.getInstance().getDatabaseClient(RecentSearch::class.java).deleteAll()
+                        lifecycleScope.launch(coroutineExceptionHandler) {
+                            AppDatabase.instance.recentSearchDao().deleteAll()
+                            updateList()
                         }
-                                .subscribeOn(Schedulers.io()).subscribe()
                     }
                     .setNegativeButton(getString(R.string.clear_recent_searches_confirm_no), null)
-                    .create().show()
+                    .show()
         }
         binding.addLanguagesButton.setOnClickListener { onAddLangButtonClick() }
-        setButtonLongPressToast(binding.recentSearchesDeleteButton)
+        binding.recentSearchesRecycler.layoutManager = LinearLayoutManager(requireActivity())
+        binding.namespacesRecycler.layoutManager = LinearLayoutManager(requireActivity(), RecyclerView.HORIZONTAL, false)
+        binding.recentSearchesRecycler.adapter = RecentSearchAdapter()
+        val touchCallback = SwipeableItemTouchHelperCallback(requireContext())
+        touchCallback.swipeableEnabled = true
+        val itemTouchHelper = ItemTouchHelper(touchCallback)
+        itemTouchHelper.attachToRecyclerView(binding.recentSearchesRecycler)
+        setButtonTooltip(binding.recentSearchesDeleteButton)
         return binding.root
     }
 
@@ -62,46 +78,15 @@ class RecentSearchesFragment : Fragment(), LoaderManager.LoaderCallbacks<Cursor>
         binding.recentSearchesContainer.visibility = View.GONE
     }
 
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
-        super.onActivityCreated(savedInstanceState)
-        adapter = RecentSearchesAdapter(requireContext(), null, true)
-        binding.recentSearchesList.adapter = adapter
-        binding.recentSearchesList.onItemClickListener = OnItemClickListener { _, view: View, _, _ ->
-            val entry = view.tag as RecentSearch
-            callback?.switchToSearch(entry.text!!)
-        }
-        val supportLoaderManager = LoaderManager.getInstance(this)
-        supportLoaderManager.initLoader(Constants.RECENT_SEARCHES_FRAGMENT_LOADER_ID, null, this)
-        supportLoaderManager.restartLoader(Constants.RECENT_SEARCHES_FRAGMENT_LOADER_ID, null, this)
-    }
-
     override fun onDestroyView() {
-        LoaderManager.getInstance(this).destroyLoader(Constants.RECENT_SEARCHES_FRAGMENT_LOADER_ID)
-        _binding = null
         super.onDestroyView()
-    }
-
-    override fun onCreateLoader(i: Int, bundle: Bundle?): Loader<Cursor> {
-        val uri = SearchHistoryContract.Query.URI
-        val order = SearchHistoryContract.Query.ORDER_MRU
-        return CursorLoader(requireContext(), uri, null, null, null, order)
-    }
-
-    override fun onLoadFinished(cursorLoaderLoader: Loader<Cursor>, cursorLoader: Cursor) {
-        if (!isAdded) {
-            return
-        }
-        adapter.swapCursor(cursorLoader)
-        val searchesEmpty = binding.recentSearchesList.count == 0
-        binding.searchEmptyContainer.visibility = if (searchesEmpty) View.VISIBLE else View.INVISIBLE
-        updateSearchEmptyView(searchesEmpty)
-        binding.recentSearches.visibility = if (!searchesEmpty) View.VISIBLE else View.INVISIBLE
+        _binding = null
     }
 
     private fun updateSearchEmptyView(searchesEmpty: Boolean) {
         if (searchesEmpty) {
             binding.searchEmptyContainer.visibility = View.VISIBLE
-            if (WikipediaApp.getInstance().language().appLanguageCodes.size == 1) {
+            if (WikipediaApp.instance.languageState.appLanguageCodes.size == 1) {
                 binding.addLanguagesButton.visibility = View.VISIBLE
                 binding.searchEmptyMessage.text = getString(R.string.search_empty_message_multilingual_upgrade)
             } else {
@@ -113,36 +98,106 @@ class RecentSearchesFragment : Fragment(), LoaderManager.LoaderCallbacks<Cursor>
         }
     }
 
-    fun onAddLangButtonClick() {
+    private fun onAddLangButtonClick() {
         callback?.onAddLanguageClicked()
     }
 
-    override fun onLoaderReset(cursorLoaderLoader: Loader<Cursor>) {
-        adapter.changeCursor(null)
+    fun onLangCodeChanged() {
+        lifecycleScope.launch(coroutineExceptionHandler) {
+            updateList()
+        }
     }
 
-    fun updateList() {
-        adapter.notifyDataSetChanged()
+    suspend fun updateList() {
+        val searches: List<RecentSearch>
+        val nsMap: Map<String, MwQueryResult.Namespace>
+        val langCode = callback?.getLangCode().orEmpty()
+
+        if (!namespaceMap.containsKey(langCode)) {
+            val map = mutableMapOf<Namespace, String>()
+            namespaceMap[langCode] = map
+            nsMap = ServiceFactory.get(WikiSite.forLanguageCode(langCode)).getPageNamespaceWithSiteInfo(null).query?.namespaces.orEmpty()
+            namespaceHints.forEach {
+                map[it] = nsMap[it.code().toString()]?.name.orEmpty()
+            }
+        }
+
+        searches = AppDatabase.instance.recentSearchDao().getRecentSearches()
+
+        recentSearchList.clear()
+        recentSearchList.addAll(searches)
+
+        binding.namespacesRecycler.adapter = NamespaceAdapter()
+        binding.recentSearchesRecycler.adapter?.notifyDataSetChanged()
+
+        val searchesEmpty = recentSearchList.isEmpty()
+        binding.searchEmptyContainer.isInvisible = !searchesEmpty
+        updateSearchEmptyView(searchesEmpty)
+        binding.recentSearches.isInvisible = searchesEmpty
     }
 
-    private inner class RecentSearchesAdapter(context: Context, c: Cursor?, autoRequery: Boolean) : CursorAdapter(context, c, autoRequery) {
-        override fun newView(context: Context, cursor: Cursor, viewGroup: ViewGroup): View {
-            return LayoutInflater.from(activity).inflate(R.layout.item_search_recent, viewGroup, false)
+    private inner class RecentSearchItemViewHolder constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener, SwipeableItemTouchHelperCallback.Callback {
+        private lateinit var recentSearch: RecentSearch
+
+        fun bindItem(position: Int) {
+            recentSearch = recentSearchList[position]
+            itemView.setOnClickListener(this)
+            (itemView as TextView).text = recentSearch.text
         }
 
-        override fun bindView(view: View, context: Context, cursor: Cursor) {
-            val textView = view as TextView
-            val entry = getEntry(cursor)
-            textView.text = entry.text
-            view.setTag(entry)
+        override fun onClick(v: View) {
+            callback?.switchToSearch((v as TextView).text.toString())
         }
 
-        override fun convertToString(cursor: Cursor): CharSequence {
-            return getEntry(cursor).text!!
+        override fun onSwipe() {
+            lifecycleScope.launch(coroutineExceptionHandler) {
+                AppDatabase.instance.recentSearchDao().delete(recentSearch)
+                updateList()
+            }
         }
 
-        fun getEntry(cursor: Cursor): RecentSearch {
-            return RecentSearch.DATABASE_TABLE.fromCursor(cursor)
+        override fun isSwipeable(): Boolean { return true }
+    }
+
+    private inner class RecentSearchAdapter : RecyclerView.Adapter<RecentSearchItemViewHolder>() {
+        override fun getItemCount(): Int {
+            return recentSearchList.size
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecentSearchItemViewHolder {
+            return RecentSearchItemViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_search_recent, parent, false))
+        }
+
+        override fun onBindViewHolder(holder: RecentSearchItemViewHolder, pos: Int) {
+            holder.bindItem(pos)
+        }
+    }
+
+    private inner class NamespaceItemViewHolder constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
+        fun bindItem(ns: Namespace?) {
+            val isHeader = ns == null
+            itemView.setOnClickListener(this)
+            (itemView as TextView).text = if (isHeader) getString(R.string.search_namespaces) else namespaceMap[callback?.getLangCode()]?.get(ns).orEmpty() + ":"
+            itemView.isEnabled = !isHeader
+            itemView.setTextColor(ResourceUtil.getThemedColor(requireContext(), if (isHeader) R.attr.primary_color else R.attr.progressive_color))
+        }
+
+        override fun onClick(v: View) {
+            callback?.switchToSearch((v as TextView).text.toString())
+        }
+    }
+
+    private inner class NamespaceAdapter : RecyclerView.Adapter<NamespaceItemViewHolder>() {
+        override fun getItemCount(): Int {
+            return namespaceHints.size + 1
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): NamespaceItemViewHolder {
+            return NamespaceItemViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_namespace, parent, false))
+        }
+
+        override fun onBindViewHolder(holder: NamespaceItemViewHolder, pos: Int) {
+            holder.bindItem(namespaceHints.getOrNull(pos - 1))
         }
     }
 }

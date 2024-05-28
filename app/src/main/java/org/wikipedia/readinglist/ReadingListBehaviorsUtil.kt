@@ -2,16 +2,26 @@ package org.wikipedia.readinglist
 
 import android.app.Activity
 import android.content.DialogInterface
+import android.icu.text.ListFormatter
+import android.os.Build
 import android.text.Spanned
-import androidx.appcompat.app.AlertDialog
-import kotlinx.coroutines.*
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.apache.commons.lang3.StringUtils
 import org.wikipedia.Constants.InvokeSource
 import org.wikipedia.R
-import org.wikipedia.analytics.ReadingListsFunnel
+import org.wikipedia.database.AppDatabase
+import org.wikipedia.dataclient.ServiceFactory
+import org.wikipedia.page.ExclusiveBottomSheetPresenter
 import org.wikipedia.page.PageTitle
 import org.wikipedia.readinglist.database.ReadingList
-import org.wikipedia.readinglist.database.ReadingListDbHelper
 import org.wikipedia.readinglist.database.ReadingListPage
 import org.wikipedia.settings.Prefs
 import org.wikipedia.util.DeviceUtil
@@ -19,23 +29,18 @@ import org.wikipedia.util.FeedbackUtil
 import org.wikipedia.util.StringUtil
 import org.wikipedia.util.log.L
 import org.wikipedia.views.CircularProgressBar.Companion.MIN_PROGRESS
-import java.util.*
 
 object ReadingListBehaviorsUtil {
 
-    interface SearchCallback {
+    fun interface SearchCallback {
         fun onCompleted(lists: MutableList<Any>)
     }
 
-    interface SnackbarCallback {
+    fun interface SnackbarCallback {
         fun onUndoDeleteClicked()
     }
 
-    interface AddToDefaultListCallback {
-        fun onMoveClicked(readingListId: Long)
-    }
-
-    interface Callback {
+    fun interface Callback {
         fun onCompleted()
     }
 
@@ -47,16 +52,16 @@ object ReadingListBehaviorsUtil {
     private val exceptionHandler = CoroutineExceptionHandler { _, exception -> L.w(exception) }
 
     fun getListsContainPage(readingListPage: ReadingListPage) =
-            allReadingLists.filter { list -> list.pages().any { it.title() == readingListPage.title() } }
+            allReadingLists.filter { list -> list.pages.any { it.apiTitle == readingListPage.apiTitle } }
 
     fun savePagesForOffline(activity: Activity, selectedPages: List<ReadingListPage>, callback: Callback) {
-        if (Prefs.isDownloadOnlyOverWiFiEnabled() && !DeviceUtil.isOnWiFi()) {
+        if (Prefs.isDownloadOnlyOverWiFiEnabled && !DeviceUtil.isOnWiFi) {
             showMobileDataWarningDialog(activity) { _, _ ->
                 savePagesForOffline(activity, selectedPages, true)
                 callback.onCompleted()
             }
         } else {
-            savePagesForOffline(activity, selectedPages, !Prefs.isDownloadingReadingListArticlesEnabled())
+            savePagesForOffline(activity, selectedPages, !Prefs.isDownloadingReadingListArticlesEnabled)
             callback.onCompleted()
         }
     }
@@ -66,14 +71,14 @@ object ReadingListBehaviorsUtil {
             for (page in selectedPages) {
                 resetPageProgress(page)
             }
-            ReadingListDbHelper.instance().markPagesForOffline(selectedPages, true, forcedSave)
+            AppDatabase.instance.readingListPageDao().markPagesForOffline(selectedPages, true, forcedSave)
             showMultiSelectOfflineStateChangeSnackbar(activity, selectedPages, true)
         }
     }
 
     fun removePagesFromOffline(activity: Activity, selectedPages: List<ReadingListPage>, callback: Callback) {
         if (selectedPages.isNotEmpty()) {
-            ReadingListDbHelper.instance().markPagesForOffline(selectedPages, false, false)
+            AppDatabase.instance.readingListPageDao().markPagesForOffline(selectedPages, offline = false, forcedSave = false)
             showMultiSelectOfflineStateChangeSnackbar(activity, selectedPages, false)
             callback.onCompleted()
         }
@@ -84,35 +89,49 @@ object ReadingListBehaviorsUtil {
             return
         }
         if (showDialog) {
-            AlertDialog.Builder(activity)
-                    .setMessage(activity.getString(R.string.reading_list_delete_confirm, readingList.title()))
+            MaterialAlertDialogBuilder(activity)
+                    .setMessage(activity.getString(R.string.reading_list_delete_confirm, readingList.title))
                     .setPositiveButton(R.string.reading_list_delete_dialog_ok_button_text) { _, _ ->
-                        ReadingListDbHelper.instance().deleteList(readingList)
-                        ReadingListDbHelper.instance().markPagesForDeletion(readingList, readingList.pages(), false)
+                        AppDatabase.instance.readingListDao().deleteList(readingList)
+                        AppDatabase.instance.readingListPageDao().markPagesForDeletion(readingList, readingList.pages, false)
                         callback.onCompleted() }
                     .setNegativeButton(R.string.reading_list_delete_dialog_cancel_button_text, null)
-                    .create()
                     .show()
         } else {
-            ReadingListDbHelper.instance().deleteList(readingList)
-            ReadingListDbHelper.instance().markPagesForDeletion(readingList, readingList.pages(), false)
+            AppDatabase.instance.readingListDao().deleteList(readingList)
+            AppDatabase.instance.readingListPageDao().markPagesForDeletion(readingList, readingList.pages, false)
             callback.onCompleted()
         }
+    }
+
+    fun deleteReadingLists(activity: Activity, readingLists: List<ReadingList>, callback: Callback) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.reading_list_delete_lists_confirm_dialog_title)
+            .setMessage(activity.resources.getQuantityString(R.plurals.reading_list_delete_lists_confirm_dialog_message, readingLists.size, readingLists.size))
+            .setPositiveButton(R.string.reading_list_delete_lists_dialog_delete_button_text) { _, _ ->
+                readingLists.filterNot { it.isDefault }.forEach {
+                    AppDatabase.instance.readingListDao().deleteList(it)
+                    AppDatabase.instance.readingListPageDao().markPagesForDeletion(it, it.pages, false)
+                }
+                callback.onCompleted()
+            }
+            .setNegativeButton(R.string.reading_list_delete_dialog_cancel_button_text, null)
+            .show()
     }
 
     fun deletePages(activity: Activity, listsContainPage: List<ReadingList>, readingListPage: ReadingListPage, snackbarCallback: SnackbarCallback, callback: Callback) {
         if (listsContainPage.size > 1) {
             scope.launch(exceptionHandler) {
-                val pages = withContext(dispatcher) { ReadingListDbHelper.instance().getAllPageOccurrences(ReadingListPage.toPageTitle(readingListPage)) }
-                val lists = withContext(dispatcher) { ReadingListDbHelper.instance().getListsFromPageOccurrences(pages) }
+                val pages = withContext(dispatcher) { AppDatabase.instance.readingListPageDao().getAllPageOccurrences(ReadingListPage.toPageTitle(readingListPage)) }
+                val lists = withContext(dispatcher) { AppDatabase.instance.readingListDao().getListsFromPageOccurrences(pages) }
                 RemoveFromReadingListsDialog(lists).deleteOrShowDialog(activity) { list, page ->
                     showDeletePageFromListsUndoSnackbar(activity, list, page, snackbarCallback)
                     callback.onCompleted()
                 }
             }
         } else {
-            ReadingListDbHelper.instance().markPagesForDeletion(listsContainPage[0], listOf(readingListPage))
-            listsContainPage[0].pages().remove(readingListPage)
+            AppDatabase.instance.readingListPageDao().markPagesForDeletion(listsContainPage[0], listOf(readingListPage))
+            listsContainPage[0].pages.remove(readingListPage)
             showDeletePagesUndoSnackbar(activity, listsContainPage[0], listOf(readingListPage), snackbarCallback)
             callback.onCompleted()
         }
@@ -126,34 +145,44 @@ object ReadingListBehaviorsUtil {
             return
         }
 
-        val tempLists = ReadingListDbHelper.instance().allListsWithoutContents
+        val tempLists = AppDatabase.instance.readingListDao().getListsWithoutContents()
         val existingTitles = ArrayList<String>()
         for (list in tempLists) {
-            existingTitles.add(list.title())
+            existingTitles.add(list.title)
         }
-        existingTitles.remove(readingList.title())
+        existingTitles.remove(readingList.title)
 
-        ReadingListTitleDialog.readingListTitleDialog(activity, readingList.title(), readingList.description(), existingTitles) { text, description ->
-            readingList.title(text)
-            readingList.description(description)
-            readingList.dirty(true)
-            ReadingListDbHelper.instance().updateList(readingList, true)
-            callback.onCompleted()
-        }.show()
+        ReadingListTitleDialog.readingListTitleDialog(activity, readingList.title, readingList.description, existingTitles,
+            callback = object : ReadingListTitleDialog.Callback {
+                override fun onSuccess(text: String, description: String) {
+                    readingList.title = text
+                    readingList.description = description
+                    readingList.dirty = true
+                    AppDatabase.instance.readingListDao().updateList(readingList, true)
+                    callback.onCompleted()
+                }
+
+                override fun onCancel() { }
+            }).show()
     }
 
     private fun showDeletePageFromListsUndoSnackbar(activity: Activity, lists: List<ReadingList>?, page: ReadingListPage, callback: SnackbarCallback) {
         if (lists == null) {
             return
         }
-        FeedbackUtil
-                .makeSnackbar(activity,
-                        activity.getString(
-                                if (lists.size == 1) R.string.reading_list_item_deleted else R.string.reading_lists_item_deleted, page.title()),
-                        FeedbackUtil.LENGTH_DEFAULT)
+        val readingListNames = lists.map { it.title }.run {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ListFormatter.getInstance().format(this)
+            } else {
+                joinToString(separator = ", ")
+            }
+        }
+        FeedbackUtil.makeSnackbar(activity, activity.getString(R.string.reading_list_item_deleted_from_list,
+                page.displayTitle, readingListNames))
                 .setAction(R.string.reading_list_item_delete_undo) {
-                    ReadingListDbHelper.instance().addPageToLists(lists, page, true)
-                    callback.onUndoDeleteClicked() }
+                    AppDatabase.instance.readingListPageDao().addPageToLists(lists, page, true)
+                    callback.onUndoDeleteClicked()
+                }
                 .show()
     }
 
@@ -162,16 +191,16 @@ object ReadingListBehaviorsUtil {
             return
         }
         FeedbackUtil
-                .makeSnackbar(activity, if (pages.size == 1) activity.getString(R.string.reading_list_item_deleted, pages[0].title())
-                                else activity.resources.getQuantityString(R.plurals.reading_list_articles_deleted, pages.size, pages.size),
-                        FeedbackUtil.LENGTH_DEFAULT)
+                .makeSnackbar(activity, if (pages.size == 1) activity.getString(R.string.reading_list_item_deleted_from_list,
+                        pages[0].displayTitle, readingList.title) else activity.resources.getQuantityString(R.plurals.reading_list_articles_deleted_from_list,
+                        pages.size, pages.size, readingList.title))
                 .setAction(R.string.reading_list_item_delete_undo) {
                     val newPages = ArrayList<ReadingListPage>()
                     for (page in pages) {
                         newPages.add(ReadingListPage(ReadingListPage.toPageTitle(page)))
                     }
-                    ReadingListDbHelper.instance().addPagesToList(readingList, newPages, true)
-                    readingList.pages().addAll(newPages)
+                    AppDatabase.instance.readingListPageDao().addPagesToList(readingList, newPages, true)
+                    readingList.pages.addAll(newPages)
                     callback.onUndoDeleteClicked() }
                 .show()
     }
@@ -180,36 +209,67 @@ object ReadingListBehaviorsUtil {
         if (readingList == null) {
             return
         }
-        FeedbackUtil
-                .makeSnackbar(activity, activity.getString(R.string.reading_list_deleted, readingList.title()), FeedbackUtil.LENGTH_DEFAULT)
-                .setAction(R.string.reading_list_item_delete_undo) {
-                    val newList = ReadingListDbHelper.instance().createList(readingList.title(), readingList.description())
+        FeedbackUtil.makeSnackbar(activity, activity.getString(R.string.reading_list_deleted, readingList.title))
+            .setAction(R.string.reading_list_item_delete_undo) {
+                val newList = AppDatabase.instance.readingListDao().createList(readingList.title, readingList.description)
+                val newPages = ArrayList<ReadingListPage>()
+                for (page in readingList.pages) {
+                    newPages.add(ReadingListPage(ReadingListPage.toPageTitle(page)))
+                }
+                AppDatabase.instance.readingListPageDao().addPagesToList(newList, newPages, true)
+                callback.onUndoDeleteClicked()
+            }
+            .show()
+    }
+
+    fun showDeleteListsUndoSnackbar(activity: Activity, readingLists: List<ReadingList>?, callback: SnackbarCallback) {
+        if (readingLists == null) {
+            return
+        }
+        val snackBar = FeedbackUtil.makeSnackbar(activity, getDeleteListMessage(activity, readingLists))
+        if (!(readingLists.size == 1 && readingLists[0].isDefault)) {
+            snackBar.setAction(R.string.reading_list_item_delete_undo) {
+                readingLists.filterNot { it.isDefault }.forEach {
+                    val newList = AppDatabase.instance.readingListDao().createList(it.title, it.description)
                     val newPages = ArrayList<ReadingListPage>()
-                    for (page in readingList.pages()) {
+                    for (page in it.pages) {
                         newPages.add(ReadingListPage(ReadingListPage.toPageTitle(page)))
                     }
-                    ReadingListDbHelper.instance().addPagesToList(newList, newPages, true)
-                    callback.onUndoDeleteClicked()
+                    AppDatabase.instance.readingListPageDao().addPagesToList(newList, newPages, true)
                 }
-                .show()
+                callback.onUndoDeleteClicked()
+            }
+        }
+        snackBar.show()
+    }
+
+    private fun getDeleteListMessage(activity: Activity, readingLists: List<ReadingList>): String {
+        return if (readingLists.any { it.isDefault }) {
+            when (readingLists.size) {
+                1 -> activity.getString(R.string.reading_lists_default_list_delete_message, activity.getString(R.string.default_reading_list_name))
+                2 -> activity.getString(R.string.reading_lists_default_plus_one_list_delete_message, readingLists.first { !it.isDefault }.title, activity.getString(R.string.default_reading_list_name))
+                else -> activity.getString(R.string.reading_lists_default_plus_many_lists_delete_message, activity.getString(R.string.default_reading_list_name))
+            }
+        } else {
+            activity.resources.getQuantityString(R.plurals.reading_lists_deleted_message, readingLists.size, readingLists.size)
+        }
     }
 
     fun togglePageOffline(activity: Activity, page: ReadingListPage?, callback: Callback) {
         if (page == null) {
             return
         }
-        if (page.offline()) {
+        if (page.offline) {
             scope.launch(exceptionHandler) {
-                val pages = withContext(dispatcher) { ReadingListDbHelper.instance().getAllPageOccurrences(ReadingListPage.toPageTitle(page)) }
-                val lists = withContext(dispatcher) { ReadingListDbHelper.instance().getListsFromPageOccurrences(pages) }
+                val pages = withContext(dispatcher) { AppDatabase.instance.readingListPageDao().getAllPageOccurrences(ReadingListPage.toPageTitle(page)) }
+                val lists = withContext(dispatcher) { AppDatabase.instance.readingListDao().getListsFromPageOccurrences(pages) }
                 if (lists.size > 1) {
-                    val dialog = AlertDialog.Builder(activity)
+                    MaterialAlertDialogBuilder(activity)
                             .setTitle(R.string.reading_list_confirm_remove_article_from_offline_title)
                             .setMessage(getConfirmToggleOfflineMessage(activity, page, lists))
                             .setPositiveButton(R.string.reading_list_confirm_remove_article_from_offline) { _, _ -> toggleOffline(activity, page, callback) }
                             .setNegativeButton(R.string.reading_list_remove_from_offline_cancel_button_text, null)
-                            .create()
-                    dialog.show()
+                            .show()
                 } else {
                     toggleOffline(activity, page, callback)
                 }
@@ -221,43 +281,61 @@ object ReadingListBehaviorsUtil {
 
     fun toggleOffline(activity: Activity, page: ReadingListPage, callback: Callback) {
         resetPageProgress(page)
-        if (Prefs.isDownloadOnlyOverWiFiEnabled() && !DeviceUtil.isOnWiFi()) {
+        if (Prefs.isDownloadOnlyOverWiFiEnabled && !DeviceUtil.isOnWiFi && !page.offline) {
             showMobileDataWarningDialog(activity) { _, _ ->
                 toggleOffline(activity, page, true)
                 callback.onCompleted()
             }
         } else {
-            toggleOffline(activity, page, !Prefs.isDownloadingReadingListArticlesEnabled())
+            toggleOffline(activity, page, !Prefs.isDownloadingReadingListArticlesEnabled)
             callback.onCompleted()
         }
     }
 
-    fun addToDefaultList(activity: Activity, title: PageTitle, invokeSource: InvokeSource, addToDefaultListCallback: AddToDefaultListCallback) {
-        addToDefaultList(activity, title, invokeSource, addToDefaultListCallback, null)
-    }
-
-    fun addToDefaultList(activity: Activity, title: PageTitle, invokeSource: InvokeSource, addToDefaultListCallback: AddToDefaultListCallback, callback: Callback?) {
-        val defaultList = ReadingListDbHelper.instance().defaultList
-        scope.launch(exceptionHandler) {
-            val addedTitles = withContext(dispatcher) { ReadingListDbHelper.instance().addPagesToListIfNotExist(defaultList, listOf(title)) }
-            if (addedTitles.isNotEmpty()) {
-                ReadingListsFunnel().logAddToList(defaultList, 1, invokeSource)
-                FeedbackUtil.makeSnackbar(activity, activity.getString(R.string.reading_list_article_added_to_default_list, title.displayText), FeedbackUtil.LENGTH_DEFAULT)
-                        .setAction(R.string.reading_list_add_to_list_button) { addToDefaultListCallback.onMoveClicked(defaultList.id()) }.show()
-                callback?.onCompleted()
+    fun addToDefaultList(activity: Activity, title: PageTitle, addToDefault: Boolean, invokeSource: InvokeSource, listener: DialogInterface.OnDismissListener? = null) {
+        if (addToDefault) {
+            // If the title is a redirect, resolve it before saving to the reading list.
+            (activity as AppCompatActivity).lifecycleScope.launch(CoroutineExceptionHandler { _, t -> L.e(t) }) {
+                var finalPageTitle = title
+                try {
+                    ServiceFactory.get(title.wikiSite).getInfoByPageIdsOrTitles(null, title.prefixedText)
+                        .query?.firstPage()?.let {
+                            finalPageTitle = PageTitle(it.title, title.wikiSite, it.thumbUrl(), it.description, it.displayTitle(title.wikiSite.languageCode), null)
+                        }
+                } finally {
+                    val defaultList = AppDatabase.instance.readingListDao().getDefaultList()
+                    val addedTitles = AppDatabase.instance.readingListPageDao().addPagesToListIfNotExist(defaultList, listOf(finalPageTitle))
+                    if (addedTitles.isNotEmpty()) {
+                        FeedbackUtil.makeSnackbar(activity, activity.getString(R.string.reading_list_article_added_to_default_list, StringUtil.fromHtml(finalPageTitle.displayText)))
+                            .setAction(R.string.reading_list_add_to_list_button) {
+                                moveToList(activity, defaultList.id, finalPageTitle, invokeSource, false, listener)
+                            }.show()
+                    } else {
+                        FeedbackUtil.showMessage(activity, activity.getString(R.string.reading_list_article_already_exists_message, defaultList.title, title.displayText))
+                    }
+                }
             }
+        } else {
+            ExclusiveBottomSheetPresenter.show((activity as AppCompatActivity).supportFragmentManager,
+                AddToReadingListDialog.newInstance(title, invokeSource, listener))
         }
     }
 
+    fun moveToList(activity: Activity, sourceReadingListId: Long, title: PageTitle, source: InvokeSource,
+                   showDefaultList: Boolean = true, listener: DialogInterface.OnDismissListener? = null) {
+        ExclusiveBottomSheetPresenter.show((activity as AppCompatActivity).supportFragmentManager,
+            MoveToReadingListDialog.newInstance(sourceReadingListId, title, source, showDefaultList, listener))
+    }
+
     private fun toggleOffline(activity: Activity, page: ReadingListPage, forcedSave: Boolean) {
-        ReadingListDbHelper.instance().markPageForOffline(page, !page.offline(), forcedSave)
+        AppDatabase.instance.readingListPageDao().markPageForOffline(page, !page.offline, forcedSave)
         FeedbackUtil.showMessage(activity,
                 activity.resources.getQuantityString(
-                        if (page.offline()) R.plurals.reading_list_article_offline_message else R.plurals.reading_list_article_not_offline_message, 1))
+                        if (page.offline) R.plurals.reading_list_article_offline_message else R.plurals.reading_list_article_not_offline_message, 1))
     }
 
     private fun showMobileDataWarningDialog(activity: Activity, listener: DialogInterface.OnClickListener) {
-        AlertDialog.Builder(activity)
+        MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.dialog_title_download_only_over_wifi)
                 .setMessage(R.string.dialog_text_download_only_over_wifi)
                 .setPositiveButton(R.string.dialog_title_download_only_over_wifi_allow, listener)
@@ -273,23 +351,23 @@ object ReadingListBehaviorsUtil {
     }
 
     private fun resetPageProgress(page: ReadingListPage) {
-        if (!page.offline()) {
-            page.downloadProgress(MIN_PROGRESS)
+        if (!page.offline) {
+            page.downloadProgress = MIN_PROGRESS
         }
     }
 
     private fun getConfirmToggleOfflineMessage(activity: Activity, page: ReadingListPage, lists: List<ReadingList>): Spanned {
         var result = activity.getString(R.string.reading_list_confirm_remove_article_from_offline_message,
-                "<b>${page.title()}</b>")
+                "<b>${page.displayTitle}</b>")
         lists.forEach {
-            result += "<br>&nbsp;&nbsp;<b>&#8226; ${it.title()}</b>"
+            result += "<br>&nbsp;&nbsp;<b>&#8226; ${it.title}</b>"
         }
         return StringUtil.fromHtml(result)
     }
 
     fun searchListsAndPages(searchQuery: String?, callback: SearchCallback) {
         scope.launch(exceptionHandler) {
-            allReadingLists = withContext(dispatcher) { ReadingListDbHelper.instance().allLists }
+            allReadingLists = withContext(dispatcher) { AppDatabase.instance.readingListDao().getAllLists() }
             val list = withContext(dispatcher) { applySearchQuery(searchQuery, allReadingLists) }
             if (searchQuery.isNullOrEmpty()) {
                 ReadingList.sortGenericList(list, Prefs.getReadingListSortMode(ReadingList.SORT_BY_NAME_ASC))
@@ -306,22 +384,15 @@ object ReadingListBehaviorsUtil {
             return result
         }
 
-        val normalizedQuery = StringUtils.stripAccents(searchQuery).toLowerCase(Locale.getDefault())
+        val normalizedQuery = StringUtils.stripAccents(searchQuery)
         var lastListItemIndex = 0
         lists.forEach { list ->
-            if (StringUtils.stripAccents(list.title()).toLowerCase(Locale.getDefault()).contains(normalizedQuery)) {
+            if (StringUtils.stripAccents(list.title).contains(normalizedQuery, true)) {
                 result.add(lastListItemIndex++, list)
             }
-            list.pages().forEach { page ->
-                if (page.title().toLowerCase(Locale.getDefault()).contains(normalizedQuery)) {
-                    var noMatch = true
-                    result.forEach checkMatch@{
-                        if (it is ReadingListPage && it.title() == page.title()) {
-                            noMatch = false
-                            return@checkMatch
-                        }
-                    }
-                    if (noMatch) {
+            list.pages.forEach { page ->
+                if (page.accentInvariantTitle.contains(normalizedQuery, true)) {
+                    if (result.none { it is ReadingListPage && it.lang == page.lang && it.apiTitle == page.apiTitle }) {
                         result.add(page)
                     }
                 }

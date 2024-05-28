@@ -4,84 +4,69 @@ import android.content.Context
 import android.view.LayoutInflater
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
-import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
+import org.wikipedia.WikipediaApp
 import org.wikipedia.databinding.ViewSuggestedEditsCardBinding
-import org.wikipedia.descriptions.DescriptionEditActivity
-import org.wikipedia.descriptions.DescriptionEditActivity.Action.*
 import org.wikipedia.feed.view.CardFooterView
 import org.wikipedia.feed.view.DefaultFeedCardView
 import org.wikipedia.feed.view.FeedAdapter
+import org.wikipedia.util.L10nUtil
 import org.wikipedia.views.PositionAwareFragmentStateAdapter
 
-class SuggestedEditsCardView(context: Context) : DefaultFeedCardView<SuggestedEditsCard>(context),
-        SuggestedEditsFeedClient.Callback, CardFooterView.Callback {
+class SuggestedEditsCardView(context: Context) : DefaultFeedCardView<SuggestedEditsCard>(context), CardFooterView.Callback {
     interface Callback {
         fun onSeCardFooterClicked()
     }
 
     private val binding = ViewSuggestedEditsCardBinding.inflate(LayoutInflater.from(context), this, true)
-    private var card: SuggestedEditsCard? = null
 
-    override fun setCard(card: SuggestedEditsCard) {
-        if (card == getCard()) {
-            return
+    override var card: SuggestedEditsCard? = null
+        set(value) {
+            field = value
+            value?.let {
+                header(it)
+                updateContents(it)
+            }
         }
-        super.setCard(card)
-        this.card = card
-        header(card)
-        updateContents()
+
+    override var callback: FeedAdapter.Callback? = null
+        set(value) {
+            field = value
+            binding.headerView.setCallback(value)
+        }
+
+    override fun onFooterClicked() {
+        callback?.onSeCardFooterClicked()
     }
 
-    override fun setCallback(callback: FeedAdapter.Callback?) {
-        super.setCallback(callback)
-        binding.headerView.setCallback(callback)
-    }
-
-    private fun updateContents() {
-        setUpPagerWithSECards()
-        binding.cardFooter.setFooterActionText(card!!.footerActionText(), null)
+    private fun updateContents(card: SuggestedEditsCard) {
+        setUpPagerWithSECards(card)
+        binding.cardFooter.setFooterActionText(card.footerActionText(), null)
         binding.cardFooter.callback = this
     }
 
-    private fun setUpPagerWithSECards() {
+    private fun setUpPagerWithSECards(card: SuggestedEditsCard) {
         binding.seCardsPager.adapter = SECardsPagerAdapter(context as AppCompatActivity, card)
         binding.seCardsPager.offscreenPageLimit = 3
-        TabLayoutMediator(binding.seCardsIndicatorLayout, binding.seCardsPager) { _: TabLayout.Tab, _: Int -> }.attach()
-    }
-
-    class SECardsPagerAdapter(activity: AppCompatActivity?, card: SuggestedEditsCard?) : PositionAwareFragmentStateAdapter(activity!!) {
-        private val seCardTypeList = ArrayList<DescriptionEditActivity.Action>()
-        private var card: SuggestedEditsCard? = null
-
-        init {
-            this.card = card
-            seCardTypeList.add(ADD_DESCRIPTION)
-            seCardTypeList.add(ADD_CAPTION)
-            seCardTypeList.add(ADD_IMAGE_TAGS)
-        }
-
-        override fun getItemCount(): Int {
-            return seCardTypeList.size
-        }
-
-        override fun createFragment(position: Int): Fragment {
-            return SuggestedEditsCardItemFragment.newInstance(card!!.age, seCardTypeList[position])
-        }
+        L10nUtil.setConditionalLayoutDirection(binding.seCardsPager, WikipediaApp.instance.wikiSite.languageCode)
+        L10nUtil.setConditionalLayoutDirection(binding.seCardsIndicatorLayout, WikipediaApp.instance.wikiSite.languageCode)
+        TabLayoutMediator(binding.seCardsIndicatorLayout, binding.seCardsPager) { _, _ -> }.attach()
     }
 
     private fun header(card: SuggestedEditsCard) {
         binding.headerView.setTitle(card.title())
-                .setLangCode("")
-                .setCard(card)
-                .setCallback(callback)
+            .setCard(card)
+            .setLangCode(null)
+            .setCallback(callback)
     }
 
-    override fun updateCardContent(card: SuggestedEditsCard) {
-        setCard(card)
-    }
+    class SECardsPagerAdapter(activity: AppCompatActivity, private val card: SuggestedEditsCard) : PositionAwareFragmentStateAdapter(activity) {
+        override fun getItemCount(): Int {
+            return 3 // description, caption, image tags
+        }
 
-    override fun onFooterClicked() {
-        callback?.onSeCardFooterClicked()
+        override fun createFragment(position: Int): Fragment {
+            return SuggestedEditsCardItemFragment.newInstance(card.age, card.summaryList?.getOrNull(position), card.imageTagsPage)
+        }
     }
 }

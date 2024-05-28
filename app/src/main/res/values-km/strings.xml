@@ -33,6 +33,7 @@
   <string name="menu_page_show_tabs">បង្ហាញថេប</string>
   <string name="menu_page_other_languages">ប្ដូរភាសា</string>
   <string name="menu_page_find_in_page" fuzzy="true">ស្វែងរកក្នុងទំព័រ</string>
+  <string name="menu_page_unwatch">ឈប់​តាមដាន</string>
   <string name="menu_page_font_and_theme">ប្រភេទអក្សរនិងរចនាបថ</string>
   <string name="menu_page_add_to_list">បន្ថែមទៅក្នុងបញ្ជីអំណាន</string>
   <string name="menu_page_share">ចែក​ចាយតំណភ្ជាប់</string>
@@ -50,8 +51,8 @@
   <string name="map_view_link_text">មើលនៅលើផែនទី</string>
   <string name="other_languages_indication_text">អាន​ជា​ភាសា​ផ្សេង​ទៀត</string>
   <string name="language_count_link_text">អាចប្រើបានជា%dភាសាផ្សេងទៀត</string>
-  <string name="edit_save_action_license_logged_in">តាមរយៈការបោះផ្សាយ អ្នកយល់ព្រមជាមួួយ &lt;a href=\"%1$s\"&gt;លក្ខខណ្ឌប្រើប្រាស់&lt;/a&gt;, និងផ្សព្វផ្សាយការរួមចំណែករបស់អ្នកដោយឥតផ្លាស់ប្ដូរវិញបានក្រោយអាជ្ញាប័ណ្ណ &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt; ។</string>
-  <string name="edit_save_action_license_anon">តាមរយៈការរបោះផ្សាយ អ្នកយល់ព្រមជាមួួយ &lt;a href=\"%1$s\"&gt;លក្ខខណ្ឌប្រើប្រាស់&lt;/a&gt;, និងផ្សព្វផ្សាយការរួមចំណែករបស់អ្នកដោយឥតផ្លាស់ប្ដូរវិញបានក្រោយអាជ្ញាប័ណ្ណ &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt; ។ ការកែប្រែនឹងត្រូវភ្ជាប់នឹងអាសយដ្ឋានIPរបស់ឧបករណ៍របស់អ្នក។ ប្រសិនបើអ្នក&lt;a href=\"https://#login\"&gt;កត់ឈ្មោះចូល&lt;/a&gt; នោះអ្នកនឹងរក្សាឯកជនភាពបានប្រសើរជាង។</string>
+  <string name="edit_save_action_license_logged_in" fuzzy="true">តាមរយៈការបោះផ្សាយ អ្នកយល់ព្រមជាមួួយ &lt;a href=\"%1$s\"&gt;លក្ខខណ្ឌប្រើប្រាស់&lt;/a&gt;, និងផ្សព្វផ្សាយការរួមចំណែករបស់អ្នកដោយឥតផ្លាស់ប្ដូរវិញបានក្រោយអាជ្ញាប័ណ្ណ &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt; ។</string>
+  <string name="edit_save_action_license_anon" fuzzy="true">តាមរយៈការរបោះផ្សាយ អ្នកយល់ព្រមជាមួួយ &lt;a href=\"%1$s\"&gt;លក្ខខណ្ឌប្រើប្រាស់&lt;/a&gt;, និងផ្សព្វផ្សាយការរួមចំណែករបស់អ្នកដោយឥតផ្លាស់ប្ដូរវិញបានក្រោយអាជ្ញាប័ណ្ណ &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt; ។ ការកែប្រែនឹងត្រូវភ្ជាប់នឹងអាសយដ្ឋានIPរបស់ឧបករណ៍របស់អ្នក។ ប្រសិនបើអ្នក&lt;a href=\"https://#login\"&gt;កត់ឈ្មោះចូល&lt;/a&gt; នោះអ្នកនឹងរក្សាឯកជនភាពបានប្រសើរជាង។</string>
   <string name="preference_title_language">ភាសាវិគីភីឌា</string>
   <string name="langlinks_filter_hint">ស្វែងរក</string>
   <string name="langlinks_empty">ទំព័រ​នេះ​មិនអាចអានជា​ភាសាដទៃ​ទៀត​ទេ។</string>
@@ -109,7 +110,7 @@
   <string name="create_account_passwords_mismatch_error">ពាក្យ​សម្ងាត់​មិន​ត្រូវ​គ្នា</string>
   <string name="create_account_email_error">អាសយដ្ឋាន​អ៊ីមែល​មិន​ត្រឹម​ត្រូវ</string>
   <string name="create_account_username_error">មានតួអក្សរហាមប្រើក្នុងអត្តនាម</string>
-  <string name="create_account_password_error">ពាក្យសម្ងាត់គ្មានសុពលភាព</string>
+  <string name="create_account_password_error" fuzzy="true">ពាក្យសម្ងាត់គ្មានសុពលភាព</string>
   <string name="create_account_generic_error">មិនអាចបង្កើតគណនីបានទេ</string>
   <string name="create_account_next">បន្ទាប់</string>
   <string name="email_recommendation_dialog_title">បង្កើតគណនីដោយមិនប្រើអាសយដ្ឋានអ៊ីមែលឬ?</string>
@@ -126,9 +127,6 @@
   <string name="send_feedback">ផ្ញើមតិយោបល់អំពីកម្មវិធីនេះ</string>
   <string name="create_account_account_created_toast">គណនីបានបង្កើតហើយ!</string>
   <string name="preferences_heading_experimental">ស្ថិតក្រោមការពិសោធន៍នៅឡើយ</string>
-  <string name="preferences_privacy_settings_heading">ឯកជនភាព</string>
-  <string name="preference_title_eventlogging_opt_in">ផ្ញើរបាយការណ៍ពីបម្រើបម្រាស់</string>
-  <string name="preference_summary_eventlogging_opt_in">អនុញ្ញាតអោយវិគីមេឌាប្រមូលព័ត៌មានអំពីរបៀបប្រើប្រាស់កម្មវិធីរបស់អ្នក ដើម្បីជួយកែច្នៃកម្មវិធីនេះអោយកាន់តែប្រសើរ</string>
   <string name="preference_title_auto_upload_crash_reports">ផ្ញើរបាយការណ៍ពីការគាំង</string>
   <string name="error_can_not_process_link">មិនអាចបង្ហាញតំណភ្ជាប់នេះទេ</string>
   <string name="page_protected_autoconfirmed">ទំព័រនេះត្រូវបានការពារពាក់កណ្ដាល។</string>
@@ -262,11 +260,6 @@
   <string name="reading_list_item_delete_undo">មិន​ធ្វើ​វិញ</string>
   <string name="reading_list_deleted">%s ត្រូវបានលុបចោលហើយ</string>
   <string name="saved_list_empty_title">មិនទាន់មានទំព័ររក្សាទុកនៅឡើយទេ</string>
-  <string name="reading_lists_onboarding_for_example">ជាឧទាហរណ៍</string>
-  <string name="reading_lists_onboarding_example1">កន្លែងចង់ទៅលេង</string>
-  <string name="reading_lists_onboarding_example2">សត្វចូលចិត្ត</string>
-  <string name="reading_lists_onboarding_example3">ការរុករកក្នុងអវកាស</string>
-  <string name="reading_lists_onboarding_got_it">យល់ហើយ</string>
   <string name="reading_list_empty">អ្នកមិនទាន់មានអត្ថបទបន្ថែមទៅក្នុងបញ្ជីនេះនៅឡើយទេ។</string>
   <string name="reading_list_article_offline">អាចអានបានពេលនៅក្រៅបណ្ដាញ</string>
   <string name="reading_list_article_make_offline">ធ្វើអោយអត្ថបទនេះអានបាននៅក្រៅបណ្ដាញ</string>
@@ -379,4 +372,11 @@
   <string name="edit_type_all">វិភាគទានទាំងអស់</string>
   <string name="main_drawer_help">ជំនួយ</string>
   <string name="main_drawer_login">កត់ឈ្មោះចូល / ចូលរួមជាមួយវិគីភីឌា</string>
+  <string name="revision_diff_from">ពី៖</string>
+  <string name="revision_diff_to">ទៅជា៖</string>
+  <string name="revision_diff_line_num">បន្ទាត់ទី %d</string>
+  <string name="revision_diff_line_added">បន្ទាត់​ដែល​បាន​បន្ថែម</string>
+  <string name="revision_diff_line_removed">បន្ទាត់​ដែល​បានលុប</string>
+  <string name="revision_diff_paragraph_added">កថាខណ្ឌ​ដែល​បាន​បន្ថែម</string>
+  <string name="revision_diff_paragraph_removed">កថាខណ្ឌ​ដែល​បានលុប</string>
 </resources>

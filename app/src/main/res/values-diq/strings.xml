@@ -12,7 +12,7 @@
 * SHaran (WMF)
 -->
 <resources>
-  <string name="app_name_prod">Wikipedia</string>
+  <string name="app_name_prod">Wikipediya</string>
   <string name="app_name_beta">Wikipedia Beta</string>
   <string name="app_name_alpha">Wikipedia Alpha</string>
   <string name="wikimedia">Wikimedia</string>
@@ -25,7 +25,7 @@
   <string name="filter_hint_filter_my_lists_and_articles">Parzûnê listanê mı</string>
   <string name="nav_item_suggested_edits">Vurnayışi</string>
   <string name="nav_item_more">Zêde</string>
-  <string name="nav_item_search">Cıgeyrayış</string>
+  <string name="nav_item_search">Cı geyre</string>
   <string name="error_network_error">Şıma nêvawyayê internet.</string>
   <string name="page_error_retry">Anciya bıcerrebne</string>
   <string name="card_offline_error_retry">Anciya bıcerrebne</string>
@@ -77,9 +77,8 @@
   <string name="map_view_link_text">Xerita sero bıvênên</string>
   <string name="other_languages_indication_text">Yewna zıwan de bıwanê</string>
   <string name="language_count_link_text">%d zıwanê bini de esto</string>
-  <string name="content_license_cc_by_sa">CC BY-SA 3.0</string>
-  <string name="edit_save_action_license_logged_in">Ney çapnayışa &lt;a href=\"%1$s\"&gt;Şertanê karkerdışi &lt;/a&gt; u iştırakanê peyser nêgeriyaya be lisansê &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt; çapnayışi şıma qebul kenê .</string>
-  <string name="edit_save_action_license_anon">Çapnayışiya &lt;a href=\"%1$s\"&gt;Şertanê karkerdışi &lt;/a&gt;\'u vurnayışa peyser megêriya weziyet de lisansê &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt; çapnayışi qebul kenê. Vurnayışê şıma adresê IP\'a cihaziya  do qeyd bıbo. Ek &lt;a href=\"https://#login\"&gt;ronıştış akerê &lt;/a&gt; se dehana zeydê wahêrê dızdeyi benê .</string>
+  <string name="edit_save_action_license_logged_in" fuzzy="true">Ney çapnayışa &lt;a href=\"%1$s\"&gt;Şertanê karkerdışi &lt;/a&gt; u iştırakanê peyser nêgeriyaya be lisansê &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt; çapnayışi şıma qebul kenê .</string>
+  <string name="edit_save_action_license_anon" fuzzy="true">Çapnayışiya &lt;a href=\"%1$s\"&gt;Şertanê karkerdışi &lt;/a&gt;\'u vurnayışa peyser megêriya weziyet de lisansê &lt;a href=\"%2$s\"&gt;CC BY-SA 3.0&lt;/a&gt; çapnayışi qebul kenê. Vurnayışê şıma adresê IP\'a cihaziya  do qeyd bıbo. Ek &lt;a href=\"https://#login\"&gt;ronıştış akerê &lt;/a&gt; se dehana zeydê wahêrê dızdeyi benê .</string>
   <string name="preference_title_language">Zıwanê Wikipedia</string>
   <string name="langlinks_filter_hint">Cı geyre</string>
   <string name="langlinks_empty">Na wesiqa zıwanan de binan de çıniya</string>
@@ -142,7 +141,7 @@
   <string name="create_account_passwords_mismatch_error">Paroley zey pê niyê</string>
   <string name="create_account_email_error">Adresê eposta raşt niya</string>
   <string name="create_account_username_error">Nameyê karberi de karakterê xırabeyi</string>
-  <string name="create_account_password_error">Parola nêvêrena</string>
+  <string name="create_account_password_error" fuzzy="true">Parola nêvêrena</string>
   <string name="create_account_generic_error">Hesab nêvıraziya yo</string>
   <string name="create_account_next">Bahdoyên</string>
   <string name="email_recommendation_dialog_title">Bê adresa e-posteyi wa hesab vıraziyo?</string>
@@ -161,8 +160,6 @@
   <string name="preference_title_sync_reading_lists_from_account">Senkronizey lista wendışi</string>
   <string name="preference_title_download_reading_list_articles">Meqaleyanê lista wendışi ronê</string>
   <string name="preference_summary_sync_reading_lists_from_account">Listanê wendışi, be nameyê \"%s\" ya hesabê Wikipediya de qeyd kerê u yewbina cihazan de senkronize bıkerê</string>
-  <string name="preferences_privacy_settings_heading">Nımıtış</string>
-  <string name="preference_title_eventlogging_opt_in">Raporanê karıtışi bırış</string>
   <string name="preference_title_auto_upload_crash_reports">Raporê progunayışi bırışê</string>
   <string name="history_filter_list_hint">Verorê parzûni</string>
   <string name="error_can_not_process_link">No gıre nêmocneya</string>
@@ -179,14 +176,12 @@
   <string name="offline_reading_and_data_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ#Offline_reading_and_data</string>
   <string name="android_app_faq_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Android_FAQ</string>
   <string name="android_app_request_an_account_url">https://en.wikipedia.org/wiki/Wikipedia:Request_an_account</string>
-  <string name="cc_by_sa_3_url">https://creativecommons.org/licenses/by-sa/3.0/</string>
-  <string name="cc_0_url">https://creativecommons.org/publicdomain/zero/1.0/</string>
-  <string name="android_app_edit_help_url">https://m.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits</string>
-  <string name="suggested_edits_image_tags_help_url">https://www.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits#Image_tags</string>
+  <string name="android_app_edit_help_url" fuzzy="true">https://m.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits</string>
+  <string name="suggested_edits_image_tags_help_url" fuzzy="true">https://www.mediawiki.org/wiki/Wikimedia_Apps/Suggested_edits#Image_tags</string>
   <string name="about_libraries_heading">Karkerdena kıtıbxani</string>
   <string name="about_contributors_heading">İştırakkerdoği</string>
   <string name="about_contributors">&lt;a href=\"https://www.mediawiki.org/wiki/Wikimedia_Apps/Team/Android/tr\"&gt;Pela taxıme&lt;/a&gt;</string>
-  <string name="about_translators_heading">Açarnayoği</string>
+  <string name="about_translators_heading">Çarnayoği</string>
   <string name="about_app_license_heading">Lisans</string>
   <string name="about_activity_title">Heqa</string>
   <string name="edit_abandon_confirm_yes">Eya</string>
@@ -212,7 +207,7 @@
   <string name="page_similar_titles">Zey cı peri</string>
   <string name="search_did_you_mean">To ker kı vacê %s?</string>
   <string name="search_recent_header">Cıgeyrışo peyên:</string>
-  <string name="search_results_count_zero">Netice çıno</string>
+  <string name="search_results_count_zero">Netice çıniyo</string>
   <plurals name="search_results_count">
     <item quantity="one">1 netice</item>
     <item quantity="other">%d neticeyi</item>
@@ -307,7 +302,7 @@
   <string name="crash_report_quit">Veciyayış</string>
   <string name="article_menu_bar_save_button">Qeyd ke</string>
   <string name="article_menu_bar_language_button">Zıwan</string>
-  <string name="article_menu_bar_search_button">Cıgeyrayış</string>
+  <string name="article_menu_bar_search_button">Cı geyre</string>
   <string name="article_menu_bar_theme_button">Thema</string>
   <string name="article_menu_bar_contents_button">Zerrek</string>
   <string name="article_header_edit_hint">Bıvurne...</string>
@@ -338,8 +333,6 @@
     <item quantity="one">1 meqale, %2$.2f MB</item>
     <item quantity="other">%1$d meqaleyi, %2$.2f MB</item>
   </plurals>
-  <string name="format_reading_list_statistical_summary_singular">1 meqale, %1$.2f MB</string>
-  <string name="format_reading_list_statistical_summary_plural">%1$d meqaley , %2$.2f MB</string>
   <string name="reading_list_sort">Weçine</string>
   <string name="reading_list_sort_ellipsis">Sencışê rêzi...</string>
   <string name="reading_list_sort_by_name">Gorey nami ratın</string>
@@ -363,12 +356,6 @@
   <string name="reading_list_item_delete_undo">Peyser bıgê</string>
   <string name="reading_list_deleted">%s esteriya</string>
   <string name="saved_list_empty_title">Hewna qeyd bıyaye pela çıniya</string>
-  <string name="reading_lists_onboarding_intro">Wexto ke şıma offline be zi seba bahdo wanayışi rê şıma şenê maddey liste tede kerê</string>
-  <string name="reading_lists_onboarding_for_example">Mesela</string>
-  <string name="reading_lists_onboarding_example1">Cayê şıyayışi</string>
-  <string name="reading_lists_onboarding_example2">Heywanê favori</string>
-  <string name="reading_lists_onboarding_example3">Keşfê asmêni</string>
-  <string name="reading_lists_onboarding_got_it">Fahm kerd</string>
   <string name="reading_list_empty">Na lista rê hewna şıma meqale cı nêkerdo</string>
   <string name="reading_list_article_offline">Resayışê offline</string>
   <string name="reading_list_remove_from_list">%s ra wedarne</string>
@@ -516,11 +503,11 @@
   <string name="suggested_edits_add_description_button">Arezekerdış cı ke</string>
   <string name="suggested_edits_edit_description_button">Şınastiye bıvurnê</string>
   <string name="suggested_edits_add_translation_button">Açarnayış cı kerê</string>
-  <string name="suggested_edits_edit_translation_button">Açarnayışi bıvurne</string>
+  <string name="suggested_edits_edit_translation_button">Çarnayışi bıvurne</string>
   <string name="suggested_edits_add_caption_button">Şınastiye cıkere</string>
   <string name="suggested_edits_edit_caption_button">Bınnuştey bıvurnê</string>
   <string name="suggested_edits_review_image_caption">Bınnuştey resimi tetkik kerê</string>
-  <string name="suggested_edits_my_contributions">İştirakê mı</string>
+  <string name="suggested_edits_my_contributions">İştırakê mı</string>
   <string name="suggested_edits_license_notice">Şınastey vurnayışiya\"&lt;a href=\"%1$s\"&gt;Şertanê karkerdışi &lt;/a&gt;\"u iştıraka peyser megêriya weziyet de lisansê &lt;a href=\"%2$s\"&gt;Creative Commons CC0&lt;/a&gt; çapnayışi qebul kena.</string>
   <string name="suggested_edits_image_caption_license_notice">Bınnuştey resimi vurnayışiya \"&lt;a href=\"%1$s\"&gt;Şertanê karkerdışi&lt;/a&gt;\" u iştıraka peyser megêriya weziyet de lisansê &lt;a href=\"%2$s\"&gt;Creative Commons CC0&lt;/a&gt; çapnayışi qebul kena.</string>
   <string name="suggested_edits_menu_info">Melumat</string>
@@ -541,7 +528,6 @@
   <string name="suggested_edits_feed_card_title">Wesıbnaye vurnayışi</string>
   <string name="suggested_edits_feed_card_add_description_button">Şınasnayışê meqaley cı kerê</string>
   <string name="suggested_edits_tasks_onboarding_get_started">Dest pêke</string>
-  <string name="suggested_edits_image_preview_dialog_description_in_language_title">Şınastiya resımi (%s)</string>
   <string name="suggested_edits_image_preview_dialog_image">Resım</string>
   <string name="suggested_edits_image_preview_dialog_artist">Senetkar</string>
   <string name="suggested_edits_image_preview_dialog_tags">Etiketi</string>
@@ -560,7 +546,7 @@
   <string name="suggested_edits_feed_card_add_image_tags">Etiketê resımi cı kerê</string>
   <string name="suggested_edits_snackbar_survey_action_text">Anket pırr ke</string>
   <string name="suggested_edits_task_action_text_add">Cı ke</string>
-  <string name="suggested_edits_task_action_text_translate">Açarne</string>
+  <string name="suggested_edits_task_action_text_translate">Bıçarne</string>
   <string name="suggested_edits_image_tags_publishing">Çapnayeno</string>
   <string name="suggested_edits_image_tags_published">Çapneya</string>
   <string name="suggested_edits_help_page_link_text">Pela pheştiya wesıbnaye vurnayışa</string>
@@ -585,7 +571,7 @@
   </plurals>
   <string name="suggested_edits_last_edited">Vurnayışo peyên</string>
   <string name="suggested_edits_last_edited_never">Qet</string>
-  <string name="suggested_edits_task_new">newe</string>
+  <string name="suggested_edits_task_new" fuzzy="true">newe</string>
   <string name="description_edit_revert_subtitle">Seba vurnayışê Wikipedia teşekur keme!</string>
   <string name="description_edit_login_cancel_button_text">Bıtexelne</string>
   <string name="size_gb">%.2f GB</string>
@@ -596,13 +582,12 @@
   <string name="onboarding_maybe_later">Belkiya badêna</string>
   <string name="onboarding_explore_title">Rayê neweyê keşf kerdışi</string>
   <string name="onboarding_reading_list_sync_title">Senkronizasyonê lista wendışi</string>
-  <string name="onboarding_analytics_title">Anonim datay bırışê</string>
   <string name="onboarding_analytics_switch_title">Datay karnayışi bırışê</string>
   <string name="onboarding_got_it">Fahm kerd</string>
   <string name="onboarding_multilingual_secondary_text">Cihazê şıma tede de na cêrêni vinay:</string>
   <string name="onboarding_multilingual_add_language_text">Zıwan cı kerê ya zi bıvurnê</string>
   <string name="onboarding_welcome_title_v2">Ensiklopediya xosere\n… 300 ra zêde zıwanan de</string>
-  <string name="app_shortcuts_random">Raştameyaye</string>
+  <string name="app_shortcuts_random">Raştameye</string>
   <string name="app_shortcuts_continue_reading">Wanayışi dewam kerê</string>
   <string name="app_shortcuts_search">Cı geyre</string>
   <string name="on_this_day_card_title">Noroc de</string>
@@ -659,4 +644,8 @@
   <string name="text_input_dialog_ok_button_text">TEMAM</string>
   <string name="text_input_dialog_cancel_button_text">Bıtexelne</string>
   <string name="custom_date_picker_dialog_cancel_button_text">Bıtexelne</string>
+  <string name="watchlist_filter_all">Pêro</string>
+  <string name="watchlist_page_deleted">Esteriya</string>
+  <string name="shareable_reading_lists_new_indicator">*newe*</string>
+  <string name="reading_list_share_menu_label">Vıla ke...</string>
 </resources>

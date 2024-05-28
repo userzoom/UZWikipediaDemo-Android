@@ -9,6 +9,10 @@ import kotlin.math.abs
 
 class SwipeableListView constructor(context: Context, attrs: AttributeSet? = null) : ListView(context, attrs) {
 
+    fun interface OnSwipeOutListener {
+        fun onSwipeOut()
+    }
+
     var listener: OnSwipeOutListener? = null
     var rtl: Boolean = false
 
@@ -16,10 +20,6 @@ class SwipeableListView constructor(context: Context, attrs: AttributeSet? = nul
         // use GestureDetector to take over the onTouchEvent
         val gestureDetector = GestureDetector(context, ViewGestureListener())
         setOnTouchListener { _, motionEvent -> gestureDetector.onTouchEvent(motionEvent) }
-    }
-
-    interface OnSwipeOutListener {
-        fun onSwipeOut()
     }
 
     private fun swipeDetected(event1: MotionEvent, event2: MotionEvent): Boolean {
@@ -32,11 +32,13 @@ class SwipeableListView constructor(context: Context, attrs: AttributeSet? = nul
 
     private inner class ViewGestureListener : GestureDetector.SimpleOnGestureListener() {
 
-        override fun onFling(event1: MotionEvent, event2: MotionEvent,
+        override fun onFling(event1: MotionEvent?, event2: MotionEvent,
                              velocityX: Float, velocityY: Float): Boolean {
-            if (swipeDetected(event1, event2) && abs(velocityX) > SWIPE_MIN_X_VELOCITY &&
+            if (event1 != null) {
+                if (swipeDetected(event1, event2) && abs(velocityX) > SWIPE_MIN_X_VELOCITY &&
                     abs(velocityY) < SWIPE_MAX_Y_VELOCITY) {
-                listener?.onSwipeOut()
+                    listener?.onSwipeOut()
+                }
             }
             return false
         }

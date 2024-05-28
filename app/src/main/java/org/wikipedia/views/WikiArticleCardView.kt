@@ -3,10 +3,10 @@ package org.wikipedia.views
 import android.content.Context
 import android.net.Uri
 import android.util.AttributeSet
+import android.util.Pair
 import android.view.LayoutInflater
 import android.view.View
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.core.util.Pair
 import org.wikipedia.databinding.ViewWikiArticleCardBinding
 import org.wikipedia.page.PageTitle
 import org.wikipedia.settings.Prefs
@@ -41,7 +41,7 @@ class WikiArticleCardView constructor(context: Context, attrs: AttributeSet? = n
     }
 
     fun setImageUri(uri: Uri?, hideInLandscape: Boolean = true) {
-        if (uri == null || (DimenUtil.isLandscape(context) && hideInLandscape) || !Prefs.isImageDownloadEnabled()) {
+        if (uri == null || (DimenUtil.isLandscape(context) && hideInLandscape) || !Prefs.isImageDownloadEnabled) {
             binding.articleImageContainer.visibility = GONE
         } else {
             binding.articleImageContainer.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT,
@@ -56,6 +56,6 @@ class WikiArticleCardView constructor(context: Context, attrs: AttributeSet? = n
         setTitle(title.displayText)
         setDescription(title.description)
         binding.articleDivider.visibility = View.GONE
-        L10nUtil.setConditionalLayoutDirection(this, title.wikiSite.languageCode())
+        L10nUtil.setConditionalLayoutDirection(this, title.wikiSite.languageCode)
     }
 }

@@ -4,19 +4,15 @@ import android.content.Context
 import android.os.Build
 import android.util.AttributeSet
 import android.view.MotionEvent
+import androidx.core.content.res.use
 import org.wikipedia.R
 import org.wikipedia.util.StringUtil
 
 // TODO: Document where it is desirable to use this class vs. a vanilla TextView
 open class AppTextView constructor(context: Context, attrs: AttributeSet? = null) : ConfigurableTextView(context, attrs) {
     init {
-        if (attrs != null) {
-            val array = context.obtainStyledAttributes(attrs, R.styleable.AppTextView)
-            val htmlText = array.getString(R.styleable.AppTextView_html)
-            if (htmlText != null) {
-                text = StringUtil.fromHtml(htmlText)
-            }
-            array.recycle()
+        text = context.obtainStyledAttributes(attrs, R.styleable.AppTextView).use {
+            StringUtil.fromHtml(it.getString(R.styleable.AppTextView_html))
         }
     }
 

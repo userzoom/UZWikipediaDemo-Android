@@ -2,7 +2,7 @@
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/reading_list_swipe_refresh"
+    android:id="@+id/swipe_refresh_layout"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -11,7 +11,7 @@
         android:layout_height="match_parent">
 
         <LinearLayout
-            android:id="@+id/reading_list_content_container"
+            android:id="@+id/content_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:animateLayoutChanges="true"
@@ -29,7 +29,7 @@
                 android:visibility="gone" />
 
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/reading_list_list"
+                android:id="@+id/recycler_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="vertical" />
@@ -44,7 +44,7 @@
             android:fillViewport="true"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/reading_list_content_container">
+            app:layout_constraintTop_toBottomOf="@+id/content_container">
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -58,18 +58,20 @@
 
                 <TextView
                     android:id="@+id/empty_title"
-                    style="@style/MaterialLargePrimaryTitle"
+                    style="@style/H2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
-                    android:text="@string/saved_list_empty_title"/>
+                    android:text="@string/saved_list_empty_title"
+                    android:textAlignment="center"/>
 
                 <TextView
                     android:id="@+id/empty_message"
-                    style="@style/MaterialMediumSecondaryCaption"
+                    style="@style/P"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/reading_lists_empty_message" />
+                    android:text="@string/reading_lists_empty_message"
+                    android:textAlignment="center" />
             </LinearLayout>
         </ScrollView>
 

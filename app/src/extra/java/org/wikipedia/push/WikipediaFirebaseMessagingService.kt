@@ -6,14 +6,16 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observable
+import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.wikipedia.WikipediaApp
 import org.wikipedia.auth.AccountUtil
 import org.wikipedia.csrf.CsrfTokenClient
 import org.wikipedia.dataclient.ServiceFactory
+import org.wikipedia.dataclient.WikiSite
 import org.wikipedia.dataclient.mwapi.MwException
 import org.wikipedia.dataclient.mwapi.MwQueryResponse
-import org.wikipedia.notifications.NotificationPollBroadcastReceiver
+import org.wikipedia.notifications.PollNotificationWorker
 import org.wikipedia.settings.Prefs
 import org.wikipedia.util.log.L
 
@@ -22,12 +24,8 @@ class WikipediaFirebaseMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         L.d("Message from: ${remoteMessage.from}")
 
-        remoteMessage.data.isNotEmpty().let {
-            L.d("Message data payload: " + remoteMessage.data)
-
-            if (remoteMessage.data.containsValue(MESSAGE_TYPE_CHECK_ECHO)) {
-                handleCheckEcho()
-            }
+        if (remoteMessage.data.containsValue(MESSAGE_TYPE_CHECK_ECHO)) {
+            PollNotificationWorker.schedulePollNotificationJob(this)
         }
 
         // The message could also contain a notification payload, but that's not how we're using it.
@@ -44,29 +42,23 @@ class WikipediaFirebaseMessagingService : FirebaseMessagingService() {
         // As soon as we receive a new token, it's super important to save it in our Prefs, because
         // another one might not be generated for a long time, and we should preserve it in case
         // the subscription API happens to fail.
-        Prefs.setPushNotificationTokenOld(Prefs.getPushNotificationToken())
-        Prefs.setPushNotificationToken(token)
-        Prefs.setPushNotificationTokenSubscribed(false)
+        Prefs.pushNotificationTokenOld = Prefs.pushNotificationToken
+        Prefs.pushNotificationToken = token
+        Prefs.isPushNotificationTokenSubscribed = false
 
         updateSubscription()
-    }
-
-    private fun handleCheckEcho() {
-        if (!Prefs.notificationPollEnabled()) {
-            return
-        }
-        NotificationPollBroadcastReceiver.pollNotifications(this)
     }
 
     companion object {
         const val MESSAGE_TYPE_CHECK_ECHO = "checkEchoV1"
         private const val SUBSCRIBE_RETRY_COUNT = 5
         private const val UNSUBSCRIBE_RETRY_COUNT = 3
+        private var csrfDisposables = CompositeDisposable()
 
         fun isUsingPush(): Boolean {
-            return GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(WikipediaApp.getInstance()) == ConnectionResult.SUCCESS &&
-                    Prefs.getPushNotificationToken().isNotEmpty() &&
-                    Prefs.isPushNotificationTokenSubscribed()
+            return GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(WikipediaApp.instance) == ConnectionResult.SUCCESS &&
+                    Prefs.pushNotificationToken.isNotEmpty() &&
+                    Prefs.isPushNotificationTokenSubscribed
         }
 
         fun updateSubscription() {
@@ -75,30 +67,31 @@ class WikipediaFirebaseMessagingService : FirebaseMessagingService() {
                 return
             }
 
-            CsrfTokenClient(WikipediaApp.getInstance().wikiSite).request(false, object : CsrfTokenClient.Callback {
-                override fun success(token: String) {
-                    subscribeWithCsrf(token)
-                    setNotificationOptions(token)
-                }
+            csrfDisposables.clear()
 
-                override fun failure(t: Throwable) {
-                    L.e(t)
-                }
-
-                override fun twoFactorPrompt() {
-                    // ignore
-                }
-            })
+            for (lang in WikipediaApp.instance.languageState.appLanguageCodes) {
+                csrfDisposables.add(CsrfTokenClient.getToken(WikiSite.forLanguageCode(lang))
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe({
+                        if (lang == WikipediaApp.instance.appOrSystemLanguageCode) {
+                            subscribeWithCsrf(it)
+                        }
+                        setNotificationOptions(lang, it)
+                    }, {
+                        L.e(it)
+                    }))
+            }
         }
 
         private fun subscribeWithCsrf(csrfToken: String) {
-            if (Prefs.isPushNotificationTokenSubscribed() || Prefs.getPushNotificationToken().isEmpty()) {
+            if (Prefs.isPushNotificationTokenSubscribed || Prefs.pushNotificationToken.isEmpty()) {
                 // Don't do anything if the token is already subscribed, or if the token is empty.
                 return
             }
 
-            val token = Prefs.getPushNotificationToken()
-            val oldToken = Prefs.getPushNotificationTokenOld()
+            val token = Prefs.pushNotificationToken
+            val oldToken = Prefs.pushNotificationTokenOld
 
             // Make sure to unsubscribe the previous token, if any
             if (oldToken.isNotEmpty()) {
@@ -106,52 +99,56 @@ class WikipediaFirebaseMessagingService : FirebaseMessagingService() {
                     unsubscribePushToken(csrfToken, oldToken)
                             .subscribe({
                                 L.d("Previous token unsubscribed successfully.")
-                                Prefs.setPushNotificationTokenOld("")
+                                Prefs.pushNotificationTokenOld = ""
                             }, {
                                 L.e(it)
                                 if (it is MwException && it.error.title == "echo-push-token-not-found") {
                                     // token was not found in the database, so consider it gone.
-                                    Prefs.setPushNotificationTokenOld("")
+                                    Prefs.pushNotificationTokenOld = ""
                                 }
                             })
                 } else {
-                    Prefs.setPushNotificationTokenOld("")
+                    Prefs.pushNotificationTokenOld = ""
                 }
             }
 
-            ServiceFactory.get(WikipediaApp.getInstance().wikiSite).subscribePush(csrfToken, token)
+            ServiceFactory.get(WikipediaApp.instance.wikiSite).subscribePush(csrfToken, token)
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .retry(SUBSCRIBE_RETRY_COUNT.toLong())
                     .subscribe({
                         L.d("Token subscribed successfully.")
-                        Prefs.setPushNotificationTokenSubscribed(true)
+                        Prefs.isPushNotificationTokenSubscribed = true
                     }, {
                         L.e(it)
                         if (it is MwException && it.error.title == "echo-push-token-exists") {
                             // token already exists in the database, so consider it subscribed.
-                            Prefs.setPushNotificationTokenSubscribed(true)
+                            Prefs.isPushNotificationTokenSubscribed = true
                         }
                     })
         }
 
-        private fun setNotificationOptions(csrfToken: String) {
-            val optionList = ArrayList<String>()
+        private fun setNotificationOptions(lang: String, csrfToken: String) {
+            if (Prefs.isPushNotificationOptionsSet) {
+                return
+            }
 
-            optionList.add("echo-subscriptions-push-edit-user-talk=" + if (Prefs.notificationUserTalkEnabled()) "1" else "0")
-            optionList.add("echo-subscriptions-push-login-fail=" + if (Prefs.notificationLoginFailEnabled()) "1" else "0")
-            optionList.add("echo-subscriptions-push-mention=" + if (Prefs.notificationMentionEnabled()) "1" else "0")
-            optionList.add("echo-subscriptions-push-thank-you-edit=" + if (Prefs.notificationMilestoneEnabled()) "1" else "0")
-            optionList.add("echo-subscriptions-push-reverted=" + if (Prefs.notificationRevertEnabled()) "1" else "0")
-            optionList.add("echo-subscriptions-push-edit-thank=" + if (Prefs.notificationThanksEnabled()) "1" else "0")
-            // Explicitly enable cross-wiki notifications
-            optionList.add("echo-cross-wiki-notifications=1")
+            val optionList = listOf(
+                    "echo-subscriptions-push-edit-user-talk=1",
+                    "echo-subscriptions-push-login-fail=1",
+                    "echo-subscriptions-push-mention=1",
+                    "echo-subscriptions-push-thank-you-edit=1",
+                    "echo-subscriptions-push-reverted=1",
+                    "echo-subscriptions-push-edit-thank=1",
+                    "echo-cross-wiki-notifications=1"
+            )
 
-            ServiceFactory.get(WikipediaApp.getInstance().wikiSite).postSetOptions(optionList.joinToString(separator = "|"), csrfToken)
+            ServiceFactory.get(WikiSite.forLanguageCode(lang)).postSetOptions(optionList.joinToString(separator = "|"), csrfToken)
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe({
-                        L.d("Notification options successfully.")
+                        L.d("Notification options updated successfully.")
+                        Prefs.isPushNotificationOptionsSet = true
                     }, {
                         L.e(it)
                     })
@@ -161,7 +158,7 @@ class WikipediaFirebaseMessagingService : FirebaseMessagingService() {
             if (pushToken.isEmpty()) {
                 return Observable.just(MwQueryResponse())
             }
-            return ServiceFactory.get(WikipediaApp.getInstance().wikiSite).unsubscribePush(csrfToken, pushToken)
+            return ServiceFactory.get(WikipediaApp.instance.wikiSite).unsubscribePush(csrfToken, pushToken)
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .retry(UNSUBSCRIBE_RETRY_COUNT.toLong())
