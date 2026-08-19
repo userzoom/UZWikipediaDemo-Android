@@ -23,6 +23,6 @@ allprojects {
         mavenCentral()
         mavenLocal()
         maven { url "https://jitpack.io" }
-        maven { url "GPR_PACKAGE_URL" }
+        maven { url "https://raw.githubusercontent.com/userzoom/UserZoomSDK-Android/master" }
     }
 }

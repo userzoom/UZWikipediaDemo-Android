@@ -459,7 +459,6 @@
             android:configChanges="orientation|keyboard|keyboardHidden|screenSize"
             android:exported="true"
             android:theme="@style/Theme.AppCompat.Translucent" >
-            <intent-filter>
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
